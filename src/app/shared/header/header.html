@@ -1,0 +1,42 @@
+<div class="topbar">
+  <div class="page-title">{{ titrePage }}</div>
+
+  <div class="topbar-icons">
+
+    <!-- Notification -->
+    <div class="ticon">
+      <i class="pi pi-bell" style="font-size: 18px;"></i>
+      <div class="notif-badge">3</div>
+    </div>
+
+    <!-- Profil avec menu déroulant -->
+    <div class="profil-menu-container">
+      <div class="ticon" (click)="toggleMenuProfil()">
+        <i class="pi pi-user" style="font-size: 18px;"></i>
+      </div>
+
+      <!-- Menu déroulant -->
+      @if (menuProfilOuvert) {
+        <div class="profil-dropdown">
+          <div class="profil-header">
+            <i class="pi pi-user-circle profil-avatar"></i>
+            <div>
+              <div class="profil-nom">{{ utilisateurConnecte?.nom }} {{ utilisateurConnecte?.prenom }}</div>
+              <div class="profil-login">{{ utilisateurConnecte?.login }}</div>
+            </div>
+          </div>
+          <div class="profil-divider"></div>
+          <div class="profil-item" (click)="allerVersMonProfil()">
+            <i class="pi pi-id-card"></i>
+            Mon profil
+          </div>
+          <div class="profil-item profil-item-danger" (click)="deconnecter()">
+            <i class="pi pi-sign-out"></i>
+            Se déconnecter
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

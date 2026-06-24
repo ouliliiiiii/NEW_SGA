@@ -1,0 +1,79 @@
+<div class="sidebar">
+
+  <!-- LOGO -->
+  <div class="sidebar-header">
+    <img class="logo" src="images/logo.png" alt="">
+    <div>
+      <div class="app-name">SGA</div>
+      <div class="app-sub">Système de Gestion des absences</div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+
+    <div class="nav-item" routerLink="/accueil">
+      <div class="nav-left"> <i class="pi pi-home nav-icon"></i> Accueil</div>
+     
+    </div>
+
+    <div class="nav-item" routerLink="/tableau-de-bord">
+      <div class="nav-left"> <i class="pi pi-chart-bar nav-icon"></i> Tableau de bord</div>
+     
+    </div>
+
+    <div class="nav-item" routerLink="/employes">
+       <div class="nav-left"> <i class="pi pi-users nav-icon"></i> Employés</div>
+     
+    </div>
+
+    <div class="nav-item" routerLink="/validation">
+      <div class="nav-left"> 
+      <i class="pi pi-check-circle nav-icon"></i> Validation
+       </div>
+    </div>
+
+    <div class="nav-item" routerLink="/regularisation">
+      <div class="nav-left"> <i class="pi pi-refresh nav-icon"></i> Régularisation</div>
+     
+    </div>
+
+    <!-- GESTION DES ABSENCES (menu déroulant) -->
+    <div class="nav-item" (click)="toggleAbsences()">
+      <div class="nav-left">
+        <i class="pi pi-calendar nav-icon"></i> Gestion des absences
+      </div>
+      <!-- Flèche animée : change de direction selon l'état du menu -->
+      <i class="pi nav-arrow" [class.pi-chevron-down]="menuAbsencesOuvert" [class.pi-chevron-right]="!menuAbsencesOuvert"></i>
+    </div>
+    <div class="submenu" [class.open]="menuAbsencesOuvert">
+      <div class="sub-item" routerLink="/gestion_absences/nouvelle-demande">Nouvelle demande</div>
+      <div class="sub-item" routerLink="/historique">Historique</div>
+      <div class="sub-item" routerLink="/archive">Archive</div>
+    </div>
+
+    <!-- PARAMÉTRAGES (menu déroulant) -->
+    <div class="nav-item" (click)="toggleParametrages()">
+      <div class="nav-left">
+        <i class="pi pi-cog nav-icon"></i> Paramétrages
+      </div>
+      <!-- Flèche animée : change de direction selon l'état du menu -->
+      <i class="pi nav-arrow" [class.pi-chevron-down]="menuParametragesOuvert" [class.pi-chevron-right]="!menuParametragesOuvert"></i>
+    </div>
+    <div class="submenu" [class.open]="menuParametragesOuvert">
+      <div class="sub-item" routerLink="/parametrages/types-conges">Types de congés</div>
+      <div class="sub-item" routerLink="/parametrages/jours-feries">Jours fériés</div>
+    </div>
+
+  </nav>
+
+  <!-- FOOTER -->
+  <div class="sidebar-footer">
+    <div class="ua">MB</div>
+    <div>
+      <div class="un">M. Barro</div>
+      <div class="ur">Administrateur</div>
+    </div>
+  </div>
+
+</div>

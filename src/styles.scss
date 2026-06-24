@@ -1,1 +1,247 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================
+   IMPORTS
+   ============================================ */
+@import "primeicons/primeicons.css";
+
+/* ============================================
+   POLICE GLOBALE
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+* {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================
+   VARIABLES CSS GLOBALES
+   ============================================ */
+:root {
+  --vert-principal: #1B4D3E;
+  --vert-fonce:     #153D31;
+  --vert-tres-fonce:#0F2D23;
+  --or-fonce:       #D4A017;
+  --or-clair:       #F0C040;
+}
+
+/* ============================================
+   BOUTONS PRIMENG — COULEURS GLOBALES
+   ============================================ */
+
+/* Bouton VERT par défaut (tous les boutons) */
+.p-button {
+  background: linear-gradient(180deg, #1B4D3E, #153D31) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+
+  &:hover {
+    background: linear-gradient(180deg, #153D31, #0F2D23) !important;
+    color: white !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.3) !important;
+  }
+
+  /* Bouton OR */
+  &.p-button-or {
+    background: linear-gradient(135deg, #D4A017, #F0C040) !important;
+    color: white !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #B8860B, #D4A017) !important;
+    }
+  }
+
+  /* Bouton ANNULER (outlined) */
+  &.p-button-outlined {
+    background: transparent !important;
+    border: 1px solid #ddd !important;
+    color: #666 !important;
+
+    &:hover {
+      background: #f5f5f5 !important;
+      color: #333 !important;
+    }
+  }
+
+  /* Bouton DANGER (rouge) */
+  &.p-button-danger {
+    background: linear-gradient(180deg, #d32f2f, #b71c1c) !important;
+    border: none !important;
+    color: white !important;
+
+    &:hover {
+      background: linear-gradient(180deg, #b71c1c, #7f0000) !important;
+    }
+  }
+}
+
+/* ============================================
+   INPUTS PRIMENG
+   ============================================ */
+.p-inputtext {
+  border-radius: 8px !important;
+  border: 1px solid #ddd !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+
+  &:focus {
+    border-color: #1B4D3E !important;
+    box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.2) !important;
+  }
+}
+
+/* ============================================
+   SELECT PRIMENG
+   ============================================ */
+.p-select {
+  border-radius: 8px !important;
+  border: 1px solid #ddd !important;
+
+  &:hover {
+    border-color: #1B4D3E !important;
+  }
+
+  &.p-focus {
+    border-color: #1B4D3E !important;
+    box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.2) !important;
+  }
+}
+
+/* ============================================
+   DATEPICKER PRIMENG
+   ============================================ */
+.p-datepicker-panel {
+  .p-datepicker-today > .p-datepicker-cell-content {
+    background: rgba(27, 77, 62, 0.1) !important;
+    color: #1B4D3E !important;
+  }
+
+  .p-datepicker-cell-content:hover {
+    background: rgba(27, 77, 62, 0.1) !important;
+    color: #1B4D3E !important;
+  }
+
+  .p-datepicker-cell-content.p-highlight {
+    background: #1B4D3E !important;
+    color: white !important;
+  }
+}
+
+/* ============================================
+   PASSWORD PRIMENG
+   ============================================ */
+.p-password {
+  width: 100%;
+
+  .p-inputtext {
+    width: 100% !important;
+  }
+}
+
+/* ============================================
+   TABLE PRIMENG
+   ============================================ */
+.p-datatable {
+  .p-datatable-thead > tr > th {
+    background: #f8f9fa !important;
+    color: #1B4D3E !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    border-bottom: 2px solid #1B4D3E !important;
+  }
+
+  .p-datatable-tbody > tr {
+    &:hover {
+      background: rgba(27, 77, 62, 0.04) !important;
+    }
+
+    & > td {
+      font-size: 13px !important;
+      padding: 12px 16px !important;
+    }
+  }
+
+  .p-paginator {
+    border: none !important;
+    background: transparent !important;
+
+    .p-paginator-page.p-highlight {
+      background: #1B4D3E !important;
+      color: white !important;
+    }
+  }
+}
+
+/* ============================================
+   DIALOG PRIMENG
+   ============================================ */
+.p-dialog {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+
+  .p-dialog-header {
+    background: linear-gradient(180deg, #1B4D3E, #153D31) !important;
+    color: white !important;
+    padding: 16px 24px !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+
+    .p-dialog-header-icon {
+      color: white !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: white !important;
+      }
+    }
+  }
+
+  .p-dialog-content {
+    padding: 24px !important;
+  }
+}
+
+/* ============================================
+   SCROLLBAR PERSONNALISÉE
+   ============================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1B4D3E;
+  border-radius: 3px;
+
+  &:hover {
+    background: #153D31;
+  }
+}
+
+/* ============================================
+   UTILITAIRES GLOBAUX
+   ============================================ */
+.w-full {
+  width: 100% !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 24px; }
+.mb-1 { margin-bottom: 8px; }
+.mb-2 { margin-bottom: 16px; }
+.mb-3 { margin-bottom: 24px; }

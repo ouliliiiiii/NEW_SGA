@@ -1,0 +1,69 @@
+<div class="page-header">
+  <h2>Jours fériés</h2>
+  <p>Gérez les jours fériés fixes et mobiles de l'application</p>
+</div>
+
+<div class="tabs-card">
+
+  <div class="tabs-buttons">
+    <button [class.active]="ongletActif === 'calendrier'" (click)="changerOnglet('calendrier')">📅 Calendrier</button>
+    <button [class.active]="ongletActif === 'liste'" (click)="changerOnglet('liste')">📋 Liste</button>
+  </div>
+
+  <div class="tabs-content">
+
+    @if (ongletActif === 'calendrier') {
+    <!--   <div class="annee-nav"> 
+        <button class="btn-nav" (click)="changerAnnee(-1)">◀</button>
+        <span class="annee-label">{{ anneeActuelle }}</span>
+        <button class="btn-nav" (click)="changerAnnee(1)">▶</button>
+      </div>-->
+
+      <div class="calendar-wrap">
+        <p-datepicker
+          [(ngModel)]="dateSelectionnee"
+          [inline]="true"
+          dateFormat="dd/mm/yy">
+
+          <ng-template #date let-date>
+            <span class="jour-cell" [class.ferie]="estJourFerieDate(date)">
+              {{ date.day }}
+              @if (estJourFerieDate(date)) {
+                <span class="badge-ferie">🎉</span>
+              }
+            </span>
+          </ng-template>
+
+        </p-datepicker>
+      </div>
+    }
+
+    @if (ongletActif === 'liste') {
+      <div class="listes-grid">
+
+        <div class="liste-card">
+          <h3>📌 Jours fixes — {{ anneeActuelle }}</h3>
+          @for (jf of joursFeriesFixes; track jf.nom) {
+            <div class="ferie-item">
+              <span>{{ jf.nom }}</span>
+              <span class="date-badge">{{ getDateFerie(jf.jour, jf.mois) | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="liste-card">
+          <h3>🌙 Jours mobiles</h3>
+          @for (jf of joursFeriesMobiles; track jf.nom) {
+            <div class="ferie-item">
+              <span>{{ jf.nom }}</span>
+              <span class="date-badge">{{ jf.date | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          }
+          <button class="btn-add">➕ Ajouter un jour mobile</button>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

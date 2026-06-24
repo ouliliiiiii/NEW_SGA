@@ -1,0 +1,189 @@
+.topbar {
+  background: #fff;
+  padding: 14px 24px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  height: 80px;
+}
+
+.page-title {
+  font-size: 25px;
+  font-weight: 900;
+  color: #1a1a1a;
+}
+
+.topbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ticon {
+  font-size: 22px;
+  cursor: pointer;
+  color: #555;
+  position: relative;
+  transition: transform 0.15s;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #D4A017;
+  color: #fff;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  height: 60px;
+  background: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.page-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.topbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticon {
+  position: relative;
+  cursor: pointer;
+  color: #555;
+
+  &:hover {
+    color: #1B4D3E;
+  }
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #d32f2f;
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Bouton déconnexion rouge */
+::ng-deep .btn-deconnexion.p-button {
+  color: #d32f2f !important;
+  font-size: 18px !important;
+
+  &:hover {
+    background: rgba(211, 47, 47, 0.1) !important;
+  }
+}
+/* Menu profil */
+.profil-menu-container {
+  position: relative;
+}
+
+.profil-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  min-width: 220px;
+  z-index: 1000;
+  overflow: hidden;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.profil-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #1B4D3E, #153D31);
+  color: white;
+}
+
+.profil-avatar {
+  font-size: 32px !important;
+  color: white;
+}
+
+.profil-nom {
+  font-weight: 700;
+  font-size: 13px;
+  color: white;
+}
+
+.profil-login {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 2px;
+}
+
+.profil-divider {
+  height: 1px;
+  background: #f0f0f0;
+}
+
+.profil-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  i { font-size: 15px; color: #1B4D3E; }
+
+  &:hover {
+    background: #f5f5f5;
+  }
+}
+
+.profil-item-danger {
+  color: #d32f2f !important;
+
+  i { color: #d32f2f !important; }
+
+  &:hover {
+    background: #fdecea !important;
+  }
+}

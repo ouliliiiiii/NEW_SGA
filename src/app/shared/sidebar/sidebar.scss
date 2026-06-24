@@ -1,0 +1,146 @@
+:host {
+  display: flex;
+  height: 100%;
+}
+
+.sidebar {
+  width: 220px;
+  height: 100%;
+  background: linear-gradient(180deg, #1B4D3E, #153D31);
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.sidebar-header {
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #D4A017, #F0C040);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.app-name {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-sub {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+/* NAVIGATION */
+.nav {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: rgb(255, 255, 255);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-arrow {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  transition: transform 0.25s ease;
+
+  &.open {
+    transform: rotate(90deg);
+  }
+}
+
+/* SOUS-MENU */
+.submenu {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.3s ease;
+
+  &.open {
+    max-height: 250px;
+  }
+}
+
+.sub-item {
+  padding: 9px 12px 9px 34px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* FOOTER */
+.sidebar-footer {
+  padding: 14px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ua {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D4A017, #F0C040);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.un {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ur {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+}

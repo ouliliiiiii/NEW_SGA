@@ -1,0 +1,76 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="reset-container">
+  <div class="reset-card">
+
+    <div class="reset-logo">
+      <i class="pi pi-lock"></i>
+    </div>
+
+    <!-- ETAPE 1 : SAISIE EMAIL -->
+    @if (etape === 1) {
+      <h2>Mot de passe oublié</h2>
+      <p class="reset-sous-titre">
+        Saisissez votre email professionnel. Nous vous enverrons un code de vérification.
+      </p>
+
+      <form [formGroup]="emailForm" (ngSubmit)="demanderCode()">
+        <div class="champ">
+          <label>Email professionnel</label>
+          <input pInputText formControlName="login" placeholder="email@sencsu.sn" class="w-full" />
+        </div>
+
+        <p-button
+          type="submit"
+          [label]="chargement ? 'Envoi...' : 'Envoyer le code'"
+          [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-send'"
+          [disabled]="emailForm.invalid || chargement"
+          styleClass="w-full">
+        </p-button>
+      </form>
+    }
+
+    <!-- ETAPE 2 : CODE + NOUVEAU MOT DE PASSE -->
+    @if (etape === 2) {
+      <h2>Vérification</h2>
+      <p class="reset-sous-titre">
+        Un code à 6 chiffres a été envoyé à <strong>{{ emailEnvoye }}</strong>.
+        Saisissez-le ci-dessous avec votre nouveau mot de passe.
+      </p>
+
+      <form [formGroup]="resetForm" (ngSubmit)="reinitialiser()">
+        <div class="champ">
+          <label>Code de vérification</label>
+          <input pInputText formControlName="code" placeholder="000000" maxlength="6" class="w-full code-input" />
+        </div>
+
+        <div class="champ">
+          <label>Nouveau mot de passe <small>(min. 6 caractères)</small></label>
+          <p-password formControlName="nouveauMotDePasse" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+        </div>
+
+        <div class="champ">
+          <label>Confirmer le mot de passe</label>
+          <p-password formControlName="confirmation" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+        </div>
+
+        <p-button
+          type="submit"
+          [label]="chargement ? 'Validation...' : 'Réinitialiser'"
+          [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          [disabled]="resetForm.invalid || chargement"
+          styleClass="w-full">
+        </p-button>
+
+        <button type="button" class="lien-recommencer" (click)="recommencer()">
+          Je n'ai pas reçu le code
+        </button>
+      </form>
+    }
+
+    <div class="reset-footer">
+      <a routerLink="/login"><i class="pi pi-arrow-left"></i> Retour à la connexion</a>
+    </div>
+
+  </div>
+</div>

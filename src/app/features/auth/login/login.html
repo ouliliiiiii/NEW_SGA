@@ -1,0 +1,87 @@
+<div class="container">
+  <div class="login-container">
+
+    <!-- CÔTÉ GAUCHE -->
+    <div class="left-side">
+
+   
+
+    </div>
+
+    <!-- CÔTÉ DROIT -->
+    <div class="right-side">
+
+      <div class="form-card">
+
+        <h2>Bienvenue </h2>
+        <p class="subtitle">Connectez-vous à votre espace personnel SGA</p>
+<!-- Message d'erreur (visible seulement s'il y en a un) -->
+@if (messageErreur) {
+  <div class="message-erreur">
+    {{ messageErreur }}
+  </div>
+}
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Adresse email</label>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="votre@email.sn"
+              class="w-full"/>
+            <small
+              *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+              class="error">
+              Email invalide
+            </small>
+          </div>
+
+          <!-- Mot de passe -->
+          <div class="form-group">
+            <label for="motDePasse">Mot de passe</label>
+            <p-password
+              id="motDePasse"
+              formControlName="motDePasse"
+              placeholder="••••••••"
+              [feedback]="false"
+              [toggleMask]="true"
+              styleClass="w-full"
+              [inputStyle]="{width: '100%'}"/>
+            <small
+              *ngIf="loginForm.get('motDePasse')?.invalid && loginForm.get('motDePasse')?.touched"
+              class="error">
+              Mot de passe requis
+            </small>
+          </div>
+
+          <!-- Se souvenir + Mot de passe oublié -->
+          <div class="form-options">
+            <div class="remember">
+              <p-checkbox
+                [binary]="true"
+                inputId="remember"/>
+              <label for="remember">Se souvenir de moi</label>
+            </div>
+            <a (click)="allerMotDePasseOublie()" class="lien-mdp-oublie" style="cursor:pointer;">Mot de passe oublié ?</a>
+          </div>
+
+          <!-- Bouton connexion -->
+          <p-button
+            type="submit"
+            label="Se connecter"
+            [disabled]="loginForm.invalid"
+            styleClass="w-full login-btn"/>
+
+        </form>
+
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

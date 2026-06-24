@@ -1,0 +1,300 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="page-header">
+  <h2>Gestion des employés</h2>
+  <p-button label="Ajouter un employé" icon="pi pi-plus" (onClick)="ouvrirModale()"></p-button>
+</div>
+
+<!-- TABLEAU -->
+<div class="table-card">
+  <p-table
+    [value]="employes"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 25, 50]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} employés"
+    emptyMessage="Aucun employé pour l'instant"
+    [tableStyle]="{'min-width': '60rem'}">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 60px;">N°</th>
+        <th>Matricule</th>
+        <th>Nom & Prénom</th>
+        <th>Téléphone</th>
+        <th>Email professionnel</th>
+        <th>Statut</th>
+        <th style="width: 180px; text-align: center;">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-employe let-rowIndex="rowIndex">
+      <tr>
+        <td>{{ rowIndex + 1 }}</td>
+        <td>{{ employe.matricule }}</td>
+        <td><span class="employe-nom">{{ employe.nom }} {{ employe.prenom }}</span></td>
+        <td>{{ employe.telephone || '—' }}</td>
+        <td>{{ employe.email }}</td>
+        <td>
+          <span class="badge-statut"
+            [class.badge-suspendu]="employe.statut === 'SUSPENDU'"
+            [class.badge-sorti]="employe.statut === 'SORTI'">
+            {{ employe.statut }}
+          </span>
+        </td>
+        <td>
+          <div class="actions">
+            <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
+              pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
+              (onClick)="consulterEmploye(employe)"></p-button>
+            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
+              pTooltip="Modifier" tooltipPosition="top" styleClass="btn-modifier"
+              (onClick)="modifierEmploye(employe)"></p-button>
+            @if (employe.statut === 'ACTIF') {
+              <p-button icon="pi pi-ban" [rounded]="true" [text]="true"
+                pTooltip="Suspendre" tooltipPosition="top" styleClass="btn-desactiver"
+                (onClick)="changerStatutAgent(employe, 'SUSPENDU')"></p-button>
+            }
+            @if (employe.statut === 'SUSPENDU' || employe.statut === 'SORTI') {
+              <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true"
+                pTooltip="Réactiver" tooltipPosition="top" styleClass="btn-activer"
+                (onClick)="changerStatutAgent(employe, 'ACTIF')"></p-button>
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- MODALE AJOUT/MODIFICATION -->
+<p-dialog
+  [header]="employeEnModification ? 'Modifier un employé' : 'Ajouter un employé'"
+  [(visible)]="afficherModale"
+  [modal]="true"
+  [style]="{width: '780px'}"
+  [draggable]="false"
+  (onHide)="fermerModale()">
+
+  <form [formGroup]="employeForm" (ngSubmit)="onSubmit()">
+
+    <p-tabs value="0">
+      <p-tablist>
+        <p-tab value="0"><i class="pi pi-user" style="margin-right:6px;"></i> Identité</p-tab>
+        <p-tab value="1"><i class="pi pi-users" style="margin-right:6px;"></i> Enfants ({{ enfantsArray.length }})</p-tab>
+        @if (employeEnModification) {
+          <p-tab value="2"><i class="pi pi-wallet" style="margin-right:6px;"></i> Solde</p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+
+        <!-- ONGLET 1 : IDENTITE -->
+        <p-tabpanel value="0">
+
+          <div class="section-titre"><i class="pi pi-user"></i> Identité</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Matricule <span class="requis">*</span></label>
+              <input pInputText formControlName="matricule" placeholder="Ex: EMP-001" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Nom <span class="requis">*</span></label>
+              <input pInputText formControlName="nom" placeholder="Nom de famille" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Prénom <span class="requis">*</span></label>
+              <input pInputText formControlName="prenom" placeholder="Prénom" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Date de naissance</label>
+              <p-datepicker formControlName="dateNaissance" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+            </div>
+            <div class="champ">
+              <label>Date d'entrée en service <span class="requis">*</span></label>
+              <p-datepicker formControlName="dateEmbauche" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+            </div>
+            <div class="champ">
+              <label>CNI</label>
+              <input pInputText formControlName="cni" placeholder="Numéro CNI" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Sexe</label>
+              <p-select formControlName="sexe" [options]="sexes" optionLabel="label" optionValue="value" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+          </div>
+
+          <div class="section-titre"><i class="pi pi-building"></i> Localisation professionnelle</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Lieu de travail <span class="requis">*</span></label>
+              <p-select formControlName="idLieuTravail" [options]="lieuxTravail" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+            <div class="champ">
+              <label>Direction/Cellule/CSUR</label>
+              <p-select formControlName="idDirection" [options]="directions" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+            <div class="champ">
+              <label>Statut <span class="requis">*</span></label>
+              <p-select formControlName="statut" [options]="statutsAgent" optionLabel="label" optionValue="value" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+            <div class="champ">
+              <label>Fonction</label>
+              <p-select formControlName="idFonction" [options]="fonctions" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+            <div class="champ">
+              <label>Catégorie Socio-Professionnelle</label>
+              <p-select formControlName="idCategorieSocioPro" [options]="categoriesSocioPro" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+            <div class="champ">
+              <label>Supérieur hiérarchique</label>
+              <p-select formControlName="idSuperieur" [options]="agents" optionLabel="nom" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+            </div>
+          </div>
+
+          <div class="section-titre"><i class="pi pi-phone"></i> Contacts</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Tél. personnel</label>
+              <input pInputText formControlName="telephone" placeholder="77 000 00 00" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>N° poste/Fixe bureau</label>
+              <input pInputText formControlName="noPoste" placeholder="33 000 00 00" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Email personnel</label>
+              <input pInputText formControlName="emailPersonnel" placeholder="email@personnel.com" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Email professionnel <span class="requis">*</span> <small>(login)</small></label>
+              <input pInputText formControlName="emailProfessionnel" placeholder="email@swissumef.sn" class="w-full" />
+            </div>
+          </div>
+
+          <div class="section-titre"><i class="pi pi-map-marker"></i> Adresse</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Adresse (1)</label>
+              <input pInputText formControlName="adresse1" placeholder="Adresse ligne 1" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Adresse (2)</label>
+              <input pInputText formControlName="adresse2" placeholder="Adresse ligne 2" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Ville</label>
+              <input pInputText formControlName="ville" placeholder="Ville" class="w-full" />
+            </div>
+          </div>
+
+          <div class="section-titre"><i class="pi pi-shield"></i> Compte & accès</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Profil <span class="requis">*</span></label>
+              <p-select formControlName="idProfil" [options]="profils" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez un profil" class="w-full"></p-select>
+            </div>
+          </div>
+
+        </p-tabpanel>
+
+        <!-- ONGLET 2 : ENFANTS -->
+        <p-tabpanel value="1">
+          <div class="section-titre-or">
+            <i class="pi pi-users"></i> Enfants
+            <small style="font-weight:400; color:#888; margin-left:8px;">({{ enfantsArray.length }} enfant(s))</small>
+          </div>
+
+          <div formArrayName="enfants">
+            @for (enfant of enfantsArray.controls; track $index) {
+              <div [formGroupName]="$index" class="enfant-ligne">
+                <div class="champ">
+                  <label>Prénom <small>(optionnel)</small></label>
+                  <input pInputText formControlName="prenom" placeholder="Prénom de l'enfant" class="w-full" />
+                </div>
+                <div class="champ">
+                  <label>Date de naissance <span class="requis">*</span></label>
+                  <p-datepicker formControlName="dateNaissance" dateFormat="dd/mm/yy" [maxDate]="today" class="w-full"></p-datepicker>
+                </div>
+                <div class="enfant-supprimer">
+                  <p-button icon="pi pi-trash" [rounded]="true" [text]="true" styleClass="btn-supprimer" (onClick)="supprimerLigneEnfant($index)"></p-button>
+                </div>
+              </div>
+            }
+            @if (enfantsArray.length === 0) {
+              <p style="color:#888; padding: 12px 0;">Aucun enfant enregistré.</p>
+            }
+          </div>
+
+          <div style="margin: 10px 0 20px;">
+            <p-button label="+ Ajouter un enfant" icon="pi pi-plus" styleClass="p-button-or" (onClick)="ajouterLigneEnfant()"></p-button>
+          </div>
+        </p-tabpanel>
+
+        <!-- ONGLET 3 : SOLDE (modification uniquement) -->
+        @if (employeEnModification) {
+          <p-tabpanel value="2">
+
+            <div class="section-titre-or"><i class="pi pi-pencil"></i> Ajustement manuel (RH)</div>
+            <p style="color:#888; font-size: 0.85rem; margin: 4px 0 16px;">
+              Modifiez ces valeurs pour corriger ou initialiser le solde de l'agent.
+            </p>
+
+            <div formGroupName="solde" class="form-grid">
+              <div class="champ">
+                <label>Congés acquis (jours)</label>
+                <p-inputnumber formControlName="nbCongesAcquis" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+              </div>
+              <div class="champ">
+                <label>Reliquat (jours)</label>
+                <p-inputnumber formControlName="nbCongesReliquat" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+              </div>
+              <div class="champ">
+                <label>Congés supplémentaires (jours)</label>
+                <p-inputnumber formControlName="nbCongesSupplementaire" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+              </div>
+              <div class="champ">
+                <label>Jours sans solde (cumul)</label>
+                <p-inputnumber formControlName="nbJourSansSolde" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+              </div>
+            </div>
+
+            <div class="section-titre"><i class="pi pi-lock"></i> Valeurs calculées (lecture seule)</div>
+            <div class="form-grid solde-lecture">
+              <div class="champ-readonly">
+                <span class="label-ro">Jours pris (déductibles)</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbJourPrisDeductible ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Congés en cours</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbCongesEncours ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Congés échus</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbCongesEchus ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Dernier calcul</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.dateDernierCalcul ? (soldeLectureSeule.dateDernierCalcul | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
+              </div>
+            </div>
+
+          </p-tabpanel>
+        }
+
+      </p-tabpanels>
+    </p-tabs>
+
+    <div class="form-footer">
+      <p-button label="Annuler" [outlined]="true" (onClick)="fermerModale()"></p-button>
+      <p-button
+        type="submit"
+        [label]="chargement ? 'En cours...' : (employeEnModification ? 'Enregistrer' : 'Créer l\'employé')"
+        [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        [disabled]="employeForm.invalid || chargement">
+      </p-button>
+    </div>
+
+  </form>
+</p-dialog>

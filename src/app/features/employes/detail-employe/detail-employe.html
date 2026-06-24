@@ -1,0 +1,230 @@
+<!-- Bouton retour -->
+<div class="page-header">
+  <div class="header-left">
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      [outlined]="true"
+      label="Retour"
+      (onClick)="retourListe()">
+    </p-button>
+    <h2>Fiche employé</h2>
+  </div>
+  <p-button
+    icon="pi pi-pencil"
+    label="Modifier"
+    (onClick)="modifierEmploye()">
+  </p-button>
+</div>
+
+@if (chargement) {
+  <div class="chargement">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #1B4D3E;"></i>
+    <p>Chargement...</p>
+  </div>
+}
+
+@if (!chargement && employe) {
+
+  <!-- EN-TÊTE -->
+ <div class="fiche-header">
+  <div class="fiche-avatar">
+    <i class="pi pi-user"></i>
+  </div>
+  <div class="fiche-identite">
+    <h3>{{ employe.nom }} {{ employe.prenom }}</h3>
+    <p class="fiche-profil">{{ employe.libelleProfil || '—' }}</p>
+    <p>{{ employe.matricule }}</p>
+    <span class="badge-statut"
+      [class.badge-suspendu]="employe.statut === 'SUSPENDU'"
+      [class.badge-sorti]="employe.statut === 'SORTI'">
+      {{ employe.statut }}
+    </span>
+  </div>
+</div>
+
+  <div class="fiche-body">
+ <!-- SOLDE DE CONGÉS -->
+    <div class="fiche-card fiche-card-full">
+      <div class="section-titre">
+        <i class="pi pi-calendar"></i> Solde de congés
+      </div>
+      @if (!solde) {
+        <div class="aucun-enfant">Aucun solde de congés enregistré</div>
+      }
+      @if (solde) {
+        <div class="solde-grid">
+          <div class="solde-item">
+            <span class="solde-valeur">{{ solde.nbCongesAcquis || 0 }}</span>
+            <span class="solde-label">Congés acquis</span>
+          </div>
+          <div class="solde-item">
+            <span class="solde-valeur">{{ solde.nbJourPrisDeductible || 0 }}</span>
+            <span class="solde-label">Congés pris</span>
+          </div>
+          <div class="solde-item solde-item-vert">
+            <span class="solde-valeur">{{ solde.nbCongesReliquat || 0 }}</span>
+            <span class="solde-label">Reliquat</span>
+          </div>
+          <div class="solde-item">
+            <span class="solde-valeur">{{ solde.nbCongesEchus || 0 }}</span>
+            <span class="solde-label">Congés échus</span>
+          </div>
+          <div class="solde-item">
+            <span class="solde-valeur">{{ solde.nbCongesEncours || 0 }}</span>
+            <span class="solde-label">En cours</span>
+          </div>
+          <div class="solde-item solde-item-or">
+            <span class="solde-valeur">{{ solde.nbCongesSupplementaire || 0 }}</span>
+            <span class="solde-label">Supplémentaires</span>
+          </div>
+        </div>
+      }
+    </div>
+    <!-- IDENTITÉ -->
+    <div class="fiche-card">
+      <div class="section-titre">
+        <i class="pi pi-user"></i> Identité
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Nom</span>
+          <span class="info-value">{{ employe.nom || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Prénom</span>
+          <span class="info-value">{{ employe.prenom || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Date de naissance</span>
+          <span class="info-value">
+            {{ employe.dateNaissance ? (employe.dateNaissance | date:'dd/MM/yyyy') : '—' }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">CNI</span>
+          <span class="info-value">{{ employe.cni || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Sexe</span>
+          <span class="info-value">
+            {{ employe.sexe === 'M' ? 'Masculin' : employe.sexe === 'F' ? 'Féminin' : '—' }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Nombre d'enfants</span>
+          <span class="info-value">{{ employe.nbEnfants || 0 }}</span>
+        </div>
+      </div>
+    </div>
+
+   <!-- LOCALISATION PROFESSIONNELLE -->
+<div class="fiche-card">
+  <div class="section-titre">
+    <i class="pi pi-building"></i> Localisation professionnelle
+  </div>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Lieu de travail</span>
+      <span class="info-value">{{ employe.libelleLieuTravail || '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Direction/Cellule</span>
+      <span class="info-value">{{ employe.libelleDirection || '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Fonction</span>
+      <span class="info-value">{{ employe.libelleFonction || '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Catégorie Socio-Pro</span>
+      <span class="info-value">{{ employe.libelleCategorieSocioPro || '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Date d'entrée en service</span>
+      <span class="info-value">
+        {{ employe.dateEmbauche ? (employe.dateEmbauche | date:'dd/MM/yyyy') : '—' }}
+      </span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Supérieur hiérarchique</span>
+      <span class="info-value">{{ employe.nomSuperieur || '—' }}</span>
+    </div>
+  </div>
+</div>
+
+    <!-- CONTACTS -->
+    <div class="fiche-card">
+      <div class="section-titre">
+        <i class="pi pi-phone"></i> Contacts
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Tél. personnel</span>
+          <span class="info-value">{{ employe.telephone || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">N° poste/Fixe</span>
+          <span class="info-value">{{ employe.noPoste || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email personnel</span>
+          <span class="info-value">{{ employe.emailPersonnel || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email professionnel</span>
+          <span class="info-value">{{ employe.email || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADRESSE -->
+    <div class="fiche-card">
+      <div class="section-titre">
+        <i class="pi pi-map-marker"></i> Adresse
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Adresse (1)</span>
+          <span class="info-value">{{ employe.adresse1 || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Adresse (2)</span>
+          <span class="info-value">{{ employe.adresse2 || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Ville</span>
+          <span class="info-value">{{ employe.ville || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENFANTS -->
+    <div class="fiche-card">
+      <div class="section-titre-or">
+        <i class="pi pi-users"></i> Enfants ({{ enfants.length }})
+      </div>
+      @if (enfants.length === 0) {
+        <div class="aucun-enfant">Aucun enfant enregistré</div>
+      }
+      @for (enfant of enfants; track enfant.id) {
+        <div class="enfant-item">
+          <div class="enfant-info">
+            <i class="pi pi-user" style="color: #D4A017; margin-right: 8px;"></i>
+            {{ enfant.prenom || 'Sans prénom' }}
+            — né(e) le {{ enfant.dateNaissance | date:'dd/MM/yyyy' }}
+          </div>
+          <span class="enfant-age">
+            {{ calculerAge(enfant.dateNaissance) }} ans
+            @if (calculerAge(enfant.dateNaissance) < 14) {
+              <i class="pi pi-check-circle" style="color: #1B4D3E; margin-left: 4px;"></i>
+            }
+          </span>
+        </div>
+      }
+    </div>
+
+   
+
+  </div>
+}

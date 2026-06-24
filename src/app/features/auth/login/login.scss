@@ -1,0 +1,161 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+  background: #f0f2f5;
+  padding: 20px;
+}
+
+.login-container {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  min-height: 550px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid #1B4D3E;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* CÔTÉ GAUCHE */
+.left-side {
+  flex: 1;
+  background-color: #1B4D3E;
+  background-image: url('/images/logo.png');
+  background-size: 60%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* CÔTÉ DROIT */
+.right-side {
+  flex: 1;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 400px;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    margin: 0 0 28px;
+  }
+}
+
+/* FORMULAIRE */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+
+  label {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .error {
+    color: #993C1D;
+    font-size: 11px;
+  }
+}
+
+.w-full {
+  width: 100%;
+}
+
+/* OPTIONS (se souvenir / mot de passe oublié) */
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    label {
+      font-size: 12px;
+      color: #555;
+    }
+  }
+
+  .forgot {
+    font-size: 12px;
+    color: #1B4D3E;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* BOUTON */
+.login-btn {
+  background: #1B4D3E !important;
+  border: none !important;
+}
+
+/* SUPPORT */
+.support {
+  text-align: center;
+  font-size: 12px;
+  color: #888;
+  margin-top: 24px;
+
+  a {
+    color: #1B4D3E;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+.lien-inscription {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin-top: 20px;
+
+  a {
+    color: #1B4D3E;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+.message-erreur {
+  background: #fdecea;
+  color: #d32f2f;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 18px;
+  text-align: center;
+}

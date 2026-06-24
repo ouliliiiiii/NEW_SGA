@@ -1,0 +1,99 @@
+.reset-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1B4D3E 0%, #2d6a54 100%);
+  padding: 20px;
+}
+
+.reset-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.reset-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #EAF3DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  i { font-size: 1.8rem; color: #1B4D3E; }
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 8px;
+}
+
+.reset-sous-titre {
+  text-align: center;
+  font-size: 14px;
+  color: #888;
+  margin: 0 0 24px;
+  line-height: 1.5;
+  strong { color: #1B4D3E; }
+}
+
+.champ {
+  margin-bottom: 18px;
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+    small { font-weight: 400; color: #888; }
+  }
+}
+
+.w-full { width: 100%; }
+
+.code-input {
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 8px;
+  font-weight: 700;
+}
+
+.lien-recommencer {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: #D4A017;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 14px;
+  text-align: center;
+  &:hover { text-decoration: underline; }
+}
+
+.reset-footer {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+  a {
+    color: #1B4D3E;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    i { margin-right: 4px; }
+    &:hover { text-decoration: underline; }
+  }
+}
+
+::ng-deep .p-password { width: 100%; }
+::ng-deep .p-password input { width: 100%; }

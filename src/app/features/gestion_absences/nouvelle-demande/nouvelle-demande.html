@@ -1,0 +1,214 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="page-header">
+  <h2>Nouvelle demande de congé</h2>
+  <p>Renseignez les informations de la demande</p>
+</div>
+
+<form [formGroup]="demandeForm">
+  <div class="demande-grid">
+
+    <div class="form-card">
+
+      <div class="section-titre"><i class="pi pi-user"></i> Agent concerné</div>
+      <div class="champ">
+        <label>Agent <span class="requis">*</span></label>
+        <p-select formControlName="idAgent" [options]="agents" optionLabel="nom" optionValue="id"
+          [filter]="true" filterBy="nom,prenom,matricule" placeholder="Sélectionnez un agent" class="w-full">
+          <ng-template let-agent pTemplate="item">
+            <span>{{ agent.nom }} {{ agent.prenom }} — {{ agent.matricule }}</span>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="section-titre"><i class="pi pi-calendar"></i> Congé demandé</div>
+
+      <div class="form-row">
+        <div class="champ">
+          <label>Catégorie <span class="requis">*</span></label>
+          <p-select formControlName="categorie" [options]="categories" optionLabel="label" optionValue="value"
+            placeholder="Choisissez une catégorie" class="w-full"></p-select>
+        </div>
+        <div class="champ">
+          <label>Type de congé <span class="requis">*</span></label>
+          <p-select formControlName="idTypeConge" [options]="typesFiltres" optionLabel="libelle" optionValue="id"
+            placeholder="Sélectionnez un type" class="w-full"></p-select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="champ">
+          <label>Date de début <span class="requis">*</span></label>
+          <p-datepicker formControlName="dateDebut" dateFormat="dd/mm/yy" [minDate]="today" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+        </div>
+        <div class="champ">
+          <label>Moment</label>
+          <p-select formControlName="momentDebut" [options]="moments" optionLabel="label" optionValue="value" class="w-full"></p-select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="champ">
+          <label>Date de fin <span class="requis">*</span></label>
+          <p-datepicker formControlName="dateFin" dateFormat="dd/mm/yy" [minDate]="today" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+        </div>
+        <div class="champ">
+          <label>Moment</label>
+          <p-select formControlName="momentFin" [options]="moments" optionLabel="label" optionValue="value" class="w-full"></p-select>
+        </div>
+      </div>
+
+      @if (apercuJours !== null) {
+        <div class="apercu-inline">
+          <i class="pi pi-calculator"></i>
+          Durée calculée : <strong>{{ apercuJours }} jour(s)</strong>
+        </div>
+      }
+
+      <div class="champ">
+        <label>Motif <small>(optionnel)</small></label>
+        <textarea pTextarea formControlName="motif" rows="3" placeholder="Précisez le motif si nécessaire" class="w-full"></textarea>
+      </div>
+
+      <div class="section-titre"><i class="pi pi-paperclip"></i> Justificatif</div>
+      <div class="champ">
+        <label>
+          Pièce justificative
+          @if (typeSelectionne?.justificatifRequis) {
+            <span class="requis">* requis pour ce type</span>
+          } @else {
+            <small>(optionnel)</small>
+          }
+        </label>
+
+        @if (!nomFichier) {
+          <label class="upload-zone">
+            <i class="pi pi-cloud-upload"></i>
+            <span>Cliquez pour choisir un fichier</span>
+            <input type="file" (change)="onFichierChoisi($event)" hidden accept=".pdf,.jpg,.jpeg,.png" />
+          </label>
+        } @else {
+          <div class="fichier-choisi">
+            <i class="pi pi-file"></i>
+            <span class="fichier-nom">{{ nomFichier }}</span>
+            <p-button icon="pi pi-times" [rounded]="true" [text]="true" styleClass="btn-retirer" (onClick)="retirerFichier()"></p-button>
+          </div>
+        }
+      </div>
+
+      <div class="form-footer">
+        <p-button label="Réinitialiser" [outlined]="true" type="button" (onClick)="retirerFichier()"></p-button>
+        <p-button
+          type="button"
+          label="Soumettre la demande"
+          icon="pi pi-arrow-right"
+          [disabled]="demandeForm.invalid"
+          (onClick)="ouvrirConfirmation()">
+        </p-button>
+      </div>
+
+    </div>
+
+    <div class="recap-card">
+      <div class="recap-titre">Récapitulatif</div>
+
+      @if (apercuJours !== null) {
+        <div class="apercu-jours">
+          <span class="apercu-nombre">{{ apercuJours }}</span>
+          <span class="apercu-label">jour(s) décompté(s)</span>
+        </div>
+      } @else {
+        <div class="apercu-vide">
+          Choisissez les dates pour voir le décompte
+        </div>
+      }
+
+      @if (typeSelectionne) {
+        <div class="recap-regles">
+          <div class="regle-item">
+            <span class="regle-label">Catégorie</span>
+            <span class="regle-valeur badge-cat"
+              [class.cat-deductible]="typeSelectionne.categorie === 'DEDUCTIBLE'"
+              [class.cat-sans-solde]="typeSelectionne.categorie === 'SANS_SOLDE'">
+              {{ typeSelectionne.categorie === 'DEDUCTIBLE' ? 'Déductible' :
+                 typeSelectionne.categorie === 'SANS_SOLDE' ? 'Sans solde' : 'Non déductible' }}
+            </span>
+          </div>
+          <div class="regle-item">
+            <span class="regle-label">Décompte</span>
+            <span class="regle-valeur">{{ typeSelectionne.compteJoursOuvres ? 'Jours ouvrés' : 'Jours calendaires' }}</span>
+          </div>
+          @if (typeSelectionne.dureeMaximale) {
+            <div class="regle-item">
+              <span class="regle-label">Durée max</span>
+              <span class="regle-valeur">{{ typeSelectionne.dureeMaximale }} jours</span>
+            </div>
+          }
+          <div class="regle-item">
+            <span class="regle-label">Justificatif</span>
+            <span class="regle-valeur">{{ typeSelectionne.justificatifRequis ? 'Requis' : 'Optionnel' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</form>
+
+<!-- MODALE DE CONFIRMATION -->
+<p-dialog
+  header="Confirmer la demande"
+  [(visible)]="afficherConfirmation"
+  [modal]="true"
+  [style]="{width: '520px'}"
+  [draggable]="false">
+
+  <p class="confirm-intro">Vérifiez les informations avant l'envoi définitif.</p>
+
+  <div class="confirm-recap">
+    <div class="confirm-ligne">
+      <span class="confirm-label">Agent</span>
+      <span class="confirm-valeur">{{ nomAgentChoisi }}</span>
+    </div>
+    <div class="confirm-ligne">
+      <span class="confirm-label">Type de congé</span>
+      <span class="confirm-valeur">{{ libelleType }}</span>
+    </div>
+    <div class="confirm-ligne">
+      <span class="confirm-label">Du</span>
+      <span class="confirm-valeur">
+        {{ demandeForm.value.dateDebut | date:'dd/MM/yyyy' }} ({{ libelleMoment(demandeForm.value.momentDebut) }})
+      </span>
+    </div>
+    <div class="confirm-ligne">
+      <span class="confirm-label">Au</span>
+      <span class="confirm-valeur">
+        {{ demandeForm.value.dateFin | date:'dd/MM/yyyy' }} ({{ libelleMoment(demandeForm.value.momentFin) }})
+      </span>
+    </div>
+    <div class="confirm-ligne confirm-duree">
+      <span class="confirm-label">Durée totale</span>
+      <span class="confirm-valeur">{{ apercuJours }} jour(s)</span>
+    </div>
+    @if (demandeForm.value.motif) {
+      <div class="confirm-ligne">
+        <span class="confirm-label">Motif</span>
+        <span class="confirm-valeur">{{ demandeForm.value.motif }}</span>
+      </div>
+    }
+    <div class="confirm-ligne">
+      <span class="confirm-label">Justificatif</span>
+      <span class="confirm-valeur">{{ nomFichier || 'Aucun' }}</span>
+    </div>
+  </div>
+
+  <div class="confirm-footer">
+    <p-button label="Modifier" [outlined]="true" icon="pi pi-pencil" (onClick)="fermerConfirmation()" [disabled]="chargement"></p-button>
+    <p-button
+      [label]="chargement ? 'Envoi...' : 'Confirmer l envoi'"
+      [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+      (onClick)="confirmerEnvoi()"
+      [disabled]="chargement">
+    </p-button>
+  </div>
+</p-dialog>

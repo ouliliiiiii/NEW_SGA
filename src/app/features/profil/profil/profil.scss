@@ -1,0 +1,136 @@
+.page-header {
+  margin-bottom: 20px;
+  h2 { font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0; }
+}
+
+.chargement {
+  text-align: center;
+  padding: 60px 20px;
+  p { color: #888; margin-top: 12px; }
+}
+
+/* EN-TÊTE */
+.fiche-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.fiche-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #EAF3DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  i { font-size: 2rem; color: #1B4D3E; }
+}
+
+.fiche-identite {
+  h3 { margin: 0; font-size: 20px; font-weight: 700; color: #1a1a1a; }
+  p { margin: 2px 0; font-size: 13px; color: #888; }
+}
+
+.fiche-profil {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #D4A017 !important;
+  margin: 2px 0 4px !important;
+}
+
+.badge-statut {
+  display: inline-block;
+  margin-top: 6px;
+  background: #EAF3DE;
+  color: #1B4D3E;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-suspendu { background: #FFF3CD; color: #856404; }
+.badge-sorti { background: #fdecea; color: #d32f2f; }
+
+/* CARTES */
+.fiche-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.section-titre {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1B4D3E;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 20px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #1B4D3E;
+  i { margin-right: 6px; }
+  small { font-weight: 400; text-transform: none; color: #888; letter-spacing: 0; }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.info-label { font-size: 12px; color: #888; font-weight: 500; }
+.info-value { font-size: 14px; color: #1a1a1a; font-weight: 600; }
+
+/* FORMULAIRES */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.form-grid-mdp {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.champ {
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+    small { font-weight: 400; color: #888; }
+  }
+}
+
+.requis { color: #d32f2f; }
+.w-full { width: 100%; }
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+::ng-deep .p-password { width: 100%; }
+::ng-deep .p-password input { width: 100%; }
+
+@media (max-width: 600px) {
+  .form-grid, .info-grid { grid-template-columns: 1fr; }
+  .fiche-header { flex-direction: column; text-align: center; }
+}

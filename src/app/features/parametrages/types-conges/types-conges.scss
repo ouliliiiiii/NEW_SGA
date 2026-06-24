@@ -1,0 +1,141 @@
+.page-header {
+  margin-bottom: 20px;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 4px;
+  }
+
+  p {
+    font-size: 13px;
+    color: #888;
+    margin: 0;
+  }
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.categorie-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 18px;
+}
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f0f0;
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1B4D3E;
+    margin: 0;
+  }
+}
+
+.btn-add {
+  background: #1B4D3E;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    background: #153D31;
+  }
+}
+
+.types-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.type-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #333;
+  font-weight: 600;
+}
+
+.type-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duree-badge {
+  background: #FAEEDA;
+  color: #854F0B;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.btn-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #eee;
+  }
+
+  &.delete:hover {
+    background: #FAECE7;
+  }
+}
+
+
+.page-header {
+  background: linear-gradient(135deg, #1B4D3E, #2D7A5E);
+  border-radius: 14px;
+  padding: 20px 26px;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(27, 77, 62, 0.25);
+  
+}
+.page-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: #fff;
+}
+.page-header p {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 4px;
+  color: #ffffff5d;
+}

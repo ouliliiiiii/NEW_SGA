@@ -1,0 +1,148 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="page-header">
+  <h2>Mon profil</h2>
+</div>
+
+@if (chargement) {
+  <div class="chargement">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #1B4D3E;"></i>
+    <p>Chargement...</p>
+  </div>
+}
+
+@if (!chargement && employe) {
+
+  <!-- EN-TÊTE -->
+  <div class="fiche-header">
+    <div class="fiche-avatar">
+      <i class="pi pi-user"></i>
+    </div>
+    <div class="fiche-identite">
+      <h3>{{ employe.nom }} {{ employe.prenom }}</h3>
+      <p class="fiche-profil">{{ employe.libelleProfil || '—' }}</p>
+      <p>{{ employe.matricule }}</p>
+      <span class="badge-statut"
+        [class.badge-suspendu]="employe.statut === 'SUSPENDU'"
+        [class.badge-sorti]="employe.statut === 'SORTI'">
+        {{ employe.statut }}
+      </span>
+    </div>
+  </div>
+
+  <p-tabs value="0">
+    <p-tablist>
+      <p-tab value="0"><i class="pi pi-id-card" style="margin-right:6px;"></i> Mes informations</p-tab>
+      <p-tab value="1"><i class="pi pi-lock" style="margin-right:6px;"></i> Mot de passe</p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+
+      <!-- ONGLET 1 : INFOS -->
+      <p-tabpanel value="0">
+
+        <!-- Bloc lecture seule : infos RH non modifiables -->
+        <div class="fiche-card">
+          <div class="section-titre"><i class="pi pi-briefcase"></i> Informations professionnelles <small>(lecture seule)</small></div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Lieu de travail</span>
+              <span class="info-value">{{ employe.libelleLieuTravail || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Direction</span>
+              <span class="info-value">{{ employe.libelleDirection || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Fonction</span>
+              <span class="info-value">{{ employe.libelleFonction || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email professionnel</span>
+              <span class="info-value">{{ employe.email || '—' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc éditable : contacts + adresse -->
+        <form [formGroup]="infoForm" (ngSubmit)="enregistrerInfos()">
+
+          <div class="section-titre"><i class="pi pi-phone"></i> Contacts</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Tél. personnel</label>
+              <input pInputText formControlName="telephone" placeholder="77 000 00 00" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>N° poste/Fixe bureau</label>
+              <input pInputText formControlName="noPoste" placeholder="33 000 00 00" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Email personnel</label>
+              <input pInputText formControlName="emailPersonnel" placeholder="email@personnel.com" class="w-full" />
+            </div>
+          </div>
+
+          <div class="section-titre"><i class="pi pi-map-marker"></i> Adresse</div>
+          <div class="form-grid">
+            <div class="champ">
+              <label>Adresse (1)</label>
+              <input pInputText formControlName="adresse1" placeholder="Adresse ligne 1" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Adresse (2)</label>
+              <input pInputText formControlName="adresse2" placeholder="Adresse ligne 2" class="w-full" />
+            </div>
+            <div class="champ">
+              <label>Ville</label>
+              <input pInputText formControlName="ville" placeholder="Ville" class="w-full" />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p-button
+              type="submit"
+              [label]="enregistrement ? 'Enregistrement...' : 'Enregistrer mes informations'"
+              [icon]="enregistrement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+              [disabled]="infoForm.invalid || enregistrement">
+            </p-button>
+          </div>
+        </form>
+
+      </p-tabpanel>
+
+      <!-- ONGLET 2 : MOT DE PASSE -->
+      <p-tabpanel value="1">
+        <form [formGroup]="mdpForm" (ngSubmit)="changerMotDePasse()">
+
+          <div class="section-titre"><i class="pi pi-lock"></i> Changer mon mot de passe</div>
+          <div class="form-grid form-grid-mdp">
+            <div class="champ">
+              <label>Ancien mot de passe <span class="requis">*</span></label>
+              <p-password formControlName="ancienMotDePasse" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+            </div>
+            <div class="champ">
+              <label>Nouveau mot de passe <span class="requis">*</span> <small>(min. 6 caractères)</small></label>
+              <p-password formControlName="nouveauMotDePasse" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+            </div>
+            <div class="champ">
+              <label>Confirmer le nouveau mot de passe <span class="requis">*</span></label>
+              <p-password formControlName="confirmation" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p-button
+              type="submit"
+              [label]="changementMdp ? 'Modification...' : 'Modifier le mot de passe'"
+              [icon]="changementMdp ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+              [disabled]="mdpForm.invalid || changementMdp">
+            </p-button>
+          </div>
+        </form>
+      </p-tabpanel>
+
+    </p-tabpanels>
+  </p-tabs>
+
+}

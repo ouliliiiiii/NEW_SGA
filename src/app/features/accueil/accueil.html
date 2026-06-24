@@ -1,0 +1,82 @@
+<div class="welcome">
+  <div class="w-avatar">
+    MB
+    <div class="online"></div>
+  </div>
+  <div class="w-info">
+    <div class="w-name">Madame Barro</div>
+    <div class="w-mat">CSU-158 · Responsable RH</div>
+  </div>
+  <div class="w-time">
+    <div class="w-date">Mardi 12 mai 2026</div>
+    <div class="w-clock">14:13</div>
+  </div>
+</div>
+
+<div class="tabs-card">
+
+  <!-- Les boutons d'onglets -->
+  <div class="tabs-buttons">
+    <button [class.active]="ongletActif === 'solde'" (click)="changerOnglet('solde')">Solde</button>
+    <button [class.active]="ongletActif === 'pro'" (click)="changerOnglet('pro')">Infos professionnelles</button>
+    <button [class.active]="ongletActif === 'perso'" (click)="changerOnglet('perso')">Infos personnelles</button>
+  </div>
+
+  <div class="tabs-content">
+
+    <!-- Le contenu qui change -->
+   @if (ongletActif === 'solde') {
+  <div class="solde-grid">
+    <div class="sb">
+      <div class="sb-label">Total congés acquis</div>
+      <div class="sbv">158</div>
+    </div>
+    <div class="sb">
+      <div class="sb-label">Total congés pris</div>
+      <div class="sbv">158</div>
+    </div>
+    <div class="sb">
+      <div class="sb-label">Reliquat des congés</div>
+      <div class="sbv">158</div>
+    </div>
+    <div class="sb">
+      <div class="sb-label">Congés échus</div>
+      <div class="sbv">158</div>
+    </div>
+    <div class="sb">
+      <div class="sb-label">Congés en cours</div>
+      <div class="sbv">158</div>
+    </div>
+    <div class="sb">
+      <div class="sb-label">Supplémentaires</div>
+      <div class="sbv">158</div>
+    </div>
+  </div>
+}
+
+    @if (ongletActif === 'pro') {
+      <div class="info-grid">
+        <div class="ii"><div class="il">Matricule</div><div class="iv">CSU-158</div></div>
+        <div class="ii"><div class="il">Poste</div><div class="iv">Responsable RH</div></div>
+        <div class="ii"><div class="il">Département</div><div class="iv">Ressources Humaines</div></div>
+        <div class="ii"><div class="il">Type de contrat</div><div class="iv">CDI</div></div>
+        <div class="ii"><div class="il">Date d'embauche</div><div class="iv">01/03/2020</div></div>
+        <div class="ii"><div class="il">Statut</div><div class="iv">● Actif</div></div>
+      </div>
+    }
+
+    @if (ongletActif === 'perso') 
+    {
+      <div class="info-grid">
+        <div class="ii"><div class="il">Nom</div><div class="iv">Barro</div></div>
+        <div class="ii"><div class="il">Prénom</div><div class="iv">Madame</div></div>
+        <div class="ii"><div class="il">Email</div><div class="iv">m.barro@sga.sn</div></div>
+        <div class="ii"><div class="il">Téléphone</div><div class="iv">+221 77 000 00 00</div></div>
+        <div class="ii"><div class="il">Situation matrimoniale</div><div class="iv">Marié(e)</div></div>
+        <div class="ii"><div class="il">Nombre d'enfants</div><div class="iv">2 enfants</div></div>
+      </div>
+    }
+
+  </div>
+
+</div>

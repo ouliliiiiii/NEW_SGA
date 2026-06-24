@@ -1,0 +1,245 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin: 0;
+    }
+  }
+}
+
+.chargement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  gap: 12px;
+  color: #888;
+}
+
+.fiche-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(180deg, #1B4D3E, #153D31);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.fiche-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 32px;
+    color: white;
+  }
+}
+
+.fiche-identite {
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: white;
+  }
+
+  p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0 0 8px;
+  }
+}
+
+.fiche-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 16px;
+}
+
+.fiche-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 20px;
+}
+
+.fiche-card-full {
+  grid-column: 1 / -1;
+}
+
+.section-titre {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1B4D3E;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #1B4D3E;
+  i { margin-right: 6px; }
+}
+
+.section-titre-or {
+  font-size: 13px;
+  font-weight: 700;
+  color: #D4A017;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #F0C040;
+  i { margin-right: 6px; }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.badge-statut {
+  background: #EAF3DE;
+  color: #1B4D3E;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.badge-suspendu {
+  background: #FFF3CD;
+  color: #856404;
+}
+
+.badge-sorti {
+  background: #fdecea;
+  color: #d32f2f;
+}
+
+.enfant-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #FFFDF0;
+  border: 1px solid #F0C040;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+
+  .enfant-info {
+    color: #333;
+    font-weight: 500;
+  }
+
+  .enfant-age {
+    color: #D4A017;
+    font-weight: 600;
+    font-size: 12px;
+  }
+}
+
+.aucun-enfant {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.solde-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.solde-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid #eee;
+
+  .solde-valeur {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1B4D3E;
+  }
+
+  .solde-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+}
+
+.solde-item-vert {
+  background: #EAF3DE;
+  border-color: #1B4D3E;
+  .solde-valeur { color: #1B4D3E; }
+}
+
+.solde-item-or {
+  background: #FFFDF0;
+  border-color: #F0C040;
+  .solde-valeur { color: #D4A017; }
+}
+
+@media (max-width: 768px) {
+  .fiche-body { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+  .solde-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.fiche-profil {
+  font-size: 14px;
+  font-weight: 600;
+  color: #D4A017;          /* ton doré, pour le mettre en valeur */
+  margin: 2px 0 4px;
+}
