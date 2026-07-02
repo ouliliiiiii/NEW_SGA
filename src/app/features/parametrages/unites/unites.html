@@ -1,0 +1,163 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="bloc-header">
+  
+  @if (droits.peutGererParametrages()) {
+    <p-button label="Nouvelle unité" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+  }
+</div>
+
+<!-- Onglets -->
+<div class="onglets">
+  <button class="onglet" [class.actif]="ongletActif === 'actives'" (click)="ongletActif = 'actives'">
+    Actives ({{ unitesActives.length }})
+  </button>
+  <button class="onglet" [class.actif]="ongletActif === 'archivees'" (click)="ongletActif = 'archivees'">
+    Archivées ({{ unitesArchivees.length }})
+  </button>
+</div>
+
+<!-- ACTIVES -->
+@if (ongletActif === 'actives') {
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Libellé</th>
+          <th>Type</th>
+          <th>Rattachement</th>
+          @if (droits.peutGererParametrages()) {
+            <th class="ta-right">Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of unitesActives; track u.id) {
+          <tr>
+            <td><span class="code-badge">{{ u.code }}</span></td>
+            <td>{{ u.libelle }}</td>
+            <td>
+              <span class="type-badge" [class.type-regional]="u.type === 'SERVICE_REGIONAL'">
+                {{ libelleType(u) }}
+              </span>
+            </td>
+            <td>{{ rattachement(u) }}</td>
+            @if (droits.peutGererParametrages()) {
+              <td class="ta-right">
+                <div class="actions-cell">
+                  <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(u)"></p-button>
+                  <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(u)"></p-button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité active</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- ARCHIVÉES -->
+@if (ongletActif === 'archivees') {
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Libellé</th>
+          <th>Type</th>
+          <th>Rattachement</th>
+          @if (droits.peutGererParametrages()) {
+            <th class="ta-right">Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of unitesArchivees; track u.id) {
+          <tr class="ligne-archivee">
+            <td><span class="code-badge gris">{{ u.code }}</span></td>
+            <td>{{ u.libelle }}</td>
+            <td>{{ libelleType(u) }}</td>
+            <td>{{ rattachement(u) }}</td>
+            @if (droits.peutGererParametrages()) {
+              <td class="ta-right">
+                <div class="actions-cell">
+                  <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(u)"></p-button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité archivée</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- MODALE -->
+<p-dialog
+  [header]="modeEdition ? 'Modifier l\'unité' : 'Nouvelle unité'"
+  [(visible)]="modaleVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }">
+
+  <div class="form-modale">
+    <div class="champ">
+      <label>Type</label>
+      <p-select
+        [(ngModel)]="uniteCourante.type"
+        [options]="typesUnite"
+        optionLabel="label"
+        optionValue="value"
+        (onChange)="onChangeType()"
+        [style]="{ width: '100%' }">
+      </p-select>
+    </div>
+
+    <div class="champ">
+      <label>Code</label>
+      <input pInputText [(ngModel)]="uniteCourante.code" placeholder="Ex. DSI-ETUDES ou SR-THIES" />
+    </div>
+
+    <div class="champ">
+      <label>Libellé</label>
+      <input pInputText [(ngModel)]="uniteCourante.libelle" placeholder="Ex. Division Études" />
+    </div>
+
+    <!-- Rattachement selon le type -->
+    @if (uniteCourante.type === 'DIVISION') {
+      <div class="champ">
+        <label>Direction</label>
+        <p-select
+          [(ngModel)]="uniteCourante.idDirection"
+          [options]="directions"
+          optionLabel="libelle"
+          optionValue="id"
+          placeholder="Choisir une direction"
+          [style]="{ width: '100%' }">
+        </p-select>
+      </div>
+    } @else {
+      <div class="champ">
+        <label>Agence régionale</label>
+        <p-select
+          [(ngModel)]="uniteCourante.idLieuTravail"
+          [options]="lieux"
+          optionLabel="libelle"
+          optionValue="id"
+          placeholder="Choisir une agence"
+          [style]="{ width: '100%' }">
+        </p-select>
+      </div>
+    }
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" [text]="true" (onClick)="modaleVisible = false"></p-button>
+    <p-button [label]="modeEdition ? 'Enregistrer' : 'Créer'" (onClick)="enregistrer()"></p-button>
+  </ng-template>
+</p-dialog>

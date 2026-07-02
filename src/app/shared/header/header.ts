@@ -14,35 +14,52 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class Header implements OnInit {
 
-  titrePage: string = '';
   menuProfilOuvert: boolean = false;
   utilisateurConnecte: any = null;
 
-  private titres: { [key: string]: string } = {
-    '/accueil': 'Accueil',
-    '/tableau-de-bord': 'Tableau de bord',
-    '/employes': 'Employés',
-    '/validation': 'Validation',
-    '/regularisation': 'Régularisation',
-    '/gestion_absences/nouvelle-demande': 'Nouvelle demande de congé',
-    '/historique': 'Historique',
-    '/archive': 'Archive',
-    '/parametrages/types-conges': 'Types de congés',
-    '/parametrages/jours-feries': 'Jours fériés',
-    '/mon-profil': 'Mon profil',
+  private pages: { [key: string]: { titre: string; sousTitre?: string; icone?: string } } = {
+    '/accueil':                          { titre: 'Accueil', sousTitre: 'Votre espace personnel', icone: 'pi pi-home' },
+    '/tableau-de-bord':                  { titre: 'Tableau de bord', icone: 'pi pi-chart-bar' },
+    '/employes':                         { titre: 'Employés', sousTitre: 'Gestion du personnel', icone: 'pi pi-users' },
+    '/validation':                       { titre: 'Validation', sousTitre: 'Demandes à traiter', icone: 'pi pi-check-circle' },
+    '/regularisation':                   { titre: 'Régularisation', icone: 'pi pi-refresh' },
+    '/gestion_absences/nouvelle-demande':{ titre: 'Nouvelle demande de congé', sousTitre: 'Renseignez les informations de la demande ', icone: 'pi pi-calendar-plus' },
+    '/historique':                       { titre: 'Historique', icone: 'pi pi-history' },
+    '/archive':                          { titre: 'Archive', icone: 'pi pi-inbox' },
+    '/parametrages/types-conges':        { titre: 'Types de congés', sousTitre: 'Gérez les catégories et types de congés disponibles dans l\'application', icone: 'pi pi-tags' },
+    '/parametrages/jours-feries':        { titre: 'Jours fériés', sousTitre: 'Gérez les jours fériés fixes et mobiles de l\'application', icone: 'pi pi-calendar' },
+    '/parametrages/structure':           { titre: 'Structure organisationnelle',  sousTitre: 'Gérez les directions, divisions et services régionaux', icone: 'pi pi-sitemap' },
+    '/profil':                           { titre: 'Mon profil', icone: 'pi pi-user' },
   };
+
+  // URL courante (mise à jour à chaque navigation)
+  private urlCourante: string = '';
 
   constructor(private router: Router) {}
 
+  get titreActuel(): string {
+    return this.pages[this.urlCourante]?.titre || 'SGA';
+  }
+
+  get sousTitreActuel(): string {
+    return this.pages[this.urlCourante]?.sousTitre || '';
+  }
+
+  get iconeActuelle(): string {
+    return this.pages[this.urlCourante]?.icone || '';
+  }
+
   ngOnInit() {
+    // Initialiser avec l'URL actuelle
+    this.urlCourante = this.router.url;
+
+    // Mettre à jour à chaque changement de page
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: any) => {
-      this.titrePage = this.titres[event.urlAfterRedirects] || 'SGA';
-      // Fermer le menu à chaque changement de page
+      this.urlCourante = event.urlAfterRedirects;
       this.menuProfilOuvert = false;
     });
-    this.titrePage = this.titres[this.router.url] || 'SGA';
 
     // Récupérer l'utilisateur connecté depuis localStorage
     const userStr = localStorage.getItem('utilisateur');
@@ -66,7 +83,7 @@ export class Header implements OnInit {
 
   allerVersMonProfil() {
     this.menuProfilOuvert = false;
-   this.router.navigate(['/profil']);
+    this.router.navigate(['/profil']);
   }
 
   deconnecter() {
@@ -74,5 +91,4 @@ export class Header implements OnInit {
     sessionStorage.clear();
     this.router.navigate(['/login']);
   }
-
 }

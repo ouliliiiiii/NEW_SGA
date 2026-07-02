@@ -1,0 +1,106 @@
+<p-toast position="top-right"></p-toast>
+
+@if (droits.peutGererParametrages()) {
+  <div class="bloc-header">
+    <p-button label="Nouvelle direction" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+  </div>
+}
+
+<div class="onglets">
+  <button class="onglet" [class.actif]="ongletActif === 'actives'" (click)="ongletActif = 'actives'">
+    Actives ({{ actives.length }})
+  </button>
+  <button class="onglet" [class.actif]="ongletActif === 'archivees'" (click)="ongletActif = 'archivees'">
+    Archivées ({{ archivees.length }})
+  </button>
+</div>
+
+@if (ongletActif === 'actives') {
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Libellé</th>
+          @if (droits.peutGererParametrages()) {
+            <th class="ta-right">Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of actives; track d.id) {
+          <tr>
+            <td><span class="code-badge">{{ d.code }}</span></td>
+            <td>{{ d.libelle }}</td>
+            @if (droits.peutGererParametrages()) {
+              <td class="ta-right">
+                <div class="actions-cell">
+                  <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(d)"></p-button>
+                  <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(d)"></p-button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 3 : 2" class="vide">Aucune direction active</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (ongletActif === 'archivees') {
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Libellé</th>
+          @if (droits.peutGererParametrages()) {
+            <th class="ta-right">Actions</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of archivees; track d.id) {
+          <tr class="ligne-archivee">
+            <td><span class="code-badge gris">{{ d.code }}</span></td>
+            <td>{{ d.libelle }}</td>
+            @if (droits.peutGererParametrages()) {
+              <td class="ta-right">
+                <div class="actions-cell">
+                  <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(d)"></p-button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 3 : 2" class="vide">Aucune direction archivée</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<p-dialog
+  [header]="modeEdition ? 'Modifier la direction' : 'Nouvelle direction'"
+  [(visible)]="modaleVisible"
+  [modal]="true"
+  [style]="{ width: '440px' }">
+
+  <div class="form-modale">
+    <div class="champ">
+      <label>Code</label>
+      <input pInputText [(ngModel)]="courante.code" placeholder="Ex. DSI" />
+    </div>
+    <div class="champ">
+      <label>Libellé</label>
+      <input pInputText [(ngModel)]="courante.libelle" placeholder="Ex. Direction des Systèmes d'Information" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" [text]="true" (onClick)="modaleVisible = false"></p-button>
+    <p-button [label]="modeEdition ? 'Enregistrer' : 'Créer'" (onClick)="enregistrer()"></p-button>
+  </ng-template>
+</p-dialog>

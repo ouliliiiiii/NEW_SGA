@@ -9,6 +9,8 @@ import { Employes } from './features/employes/employes/employes';
 import { DetailEmploye } from './features/employes/detail-employe/detail-employe';
 import { Profil } from './features/profil/profil/profil';
 import { MotDePasseOublie } from './features/auth/mot-de-passe-oublie/mot-de-passe-oublie';
+import { Validation } from './features/validation/validation/validation';
+import { Structure } from './features/parametrages/structure/structure';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -21,10 +23,13 @@ export const routes: Routes = [
             { path: 'accueil', component: Accueil },
             { path: 'parametrages/types-conges', component: TypesConges },
             { path: 'parametrages/jours-feries', component: JoursFeries },
+             { path: 'parametrages/structure', component: Structure },
             { path: 'gestion_absences/nouvelle-demande', component: NouvelleDemande },
             { path: 'employes', component: Employes },
             { path: 'profil', component: Profil },
-            { path: 'employes/:id', component: DetailEmploye }
+            { path: 'employes/:id', component: DetailEmploye },
+            { path: 'validation', component: Validation },
+            
             ]
         }
     ];

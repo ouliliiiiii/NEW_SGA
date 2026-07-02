@@ -11,27 +11,72 @@ export class Auth {
 
   constructor(private http: HttpClient) {}
 
-  // ============================================
+  // ============================================================
   // AUTHENTIFICATION
-  // ============================================
+  // ============================================================
 
   login(login: string, motDePasse: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/auth/login`, {
-      login, motDePasse
-    });
+    return this.http.post(`${this.apiUrl}/auth/login`, { login, motDePasse });
   }
 
-  // ============================================
+  // Profil complet de l'utilisateur connecté (AgentDTO)
+  getMonProfil(userId: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/auth/me?userId=${userId}`);
+  }
+
+  changerMotDePasse(data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/auth/changer-mot-de-passe`, data, { responseType: 'text' });
+  }
+
+  demanderReset(login: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/mot-de-passe-oublie`, { login }, { responseType: 'text' });
+  }
+
+  reinitialiserMotDePasse(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/reinitialiser-mot-de-passe`, data, { responseType: 'text' });
+  }
+
+  // Utilisateur stocké au login (localStorage)
+  getUtilisateurConnecte(): any {
+    const data = localStorage.getItem('utilisateur');
+    return data ? JSON.parse(data) : null;
+  }
+
+  // ============================================================
   // EMPLOYÉS
-  // ============================================
+  // ============================================================
 
   creerEmploye(data: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/employes`, data);
   }
 
-  // ============================================
+  getAgents(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/employes/agents`);
+  }
+
+  getAgentsReferentiel(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/employes/agents`);
+  }
+
+  getEmploye(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/employes/${id}`);
+  }
+
+  modifierEmploye(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/employes/${id}`, data);
+  }
+
+  changerStatutAgent(idAgent: number, statut: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/employes/${idAgent}/statut`, { statut }, { responseType: 'text' });
+  }
+
+  getSolde(idAgent: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/employes/${idAgent}/solde`);
+  }
+
+  // ============================================================
   // ENFANTS
-  // ============================================
+  // ============================================================
 
   getEnfants(idAgent: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/employes/${idAgent}/enfants`);
@@ -41,9 +86,9 @@ export class Auth {
     return this.http.post(`${this.apiUrl}/employes/${idAgent}/enfants`, data);
   }
 
-  // ============================================
+  // ============================================================
   // RÉFÉRENTIELS (listes déroulantes)
-  // ============================================
+  // ============================================================
 
   getLieuxTravail(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/referentiel/lieux-travail`);
@@ -65,95 +110,101 @@ export class Auth {
     return this.http.get<any[]>(`${this.apiUrl}/referentiel/profils`);
   }
 
-  // Liste complète des agents (pour la TABLE employés)
-getAgents(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.apiUrl}/employes/agents`);
-}
+  // ============================================================
+  // DEMANDES DE CONGÉ
+  // ============================================================
 
-// Liste pour la déroulante "supérieur hiérarchique"
+  getTypesConge(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/types-conge`);
+  }
 
-getAgentsReferentiel(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.apiUrl}/employes/agents`);
-}
+  getJoursFeries(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/jours-feries`);
+  }
 
-// Changer le statut d'un agent
-changerStatutAgent(idAgent: number, statut: string): Observable<any> {
-  return this.http.put(
-    `${this.apiUrl}/employes/${idAgent}/statut`,
-    { statut },
-    { responseType: 'text' }
-  );
-}
-// Récupérer un employé par ID
-getEmploye(id: number): Observable<any> {
-  return this.http.get(`${this.apiUrl}/employes/${id}`);
-}
-getSolde(idAgent: number): Observable<any> {
-  return this.http.get(`${this.apiUrl}/employes/${idAgent}/solde`);
-}
-modifierEmploye(id: number, data: any): Observable<any> {
-  return this.http.put(`${this.apiUrl}/employes/${id}`, data);
-}
-// ============================================
-// PROFIL CONNECTÉ
-// ============================================
+  creerDemandeConge(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/demandes-conge`, data);
+  }
 
-// Profil complet de l'utilisateur connecté (AgentDTO)
-getMonProfil(userId: number): Observable<any> {
-  return this.http.get(`${this.apiUrl}/auth/me?userId=${userId}`);
-}
+  uploaderJustificatif(idDemande: number, fichier: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('fichier', fichier);
+    return this.http.post(`${this.apiUrl}/demandes-conge/${idDemande}/justificatif`, formData, { responseType: 'text' });
+  }
 
-// Changer son mot de passe
-changerMotDePasse(data: any): Observable<any> {
-  return this.http.put(
-    `${this.apiUrl}/auth/changer-mot-de-passe`,
-    data,
-    { responseType: 'text' }
-  );
-}
+  // ============================================================
+  // VALIDATION
+  // ============================================================
 
-// Récupère l'utilisateur stocké au login (depuis localStorage)
-getUtilisateurConnecte(): any {
-  const data = localStorage.getItem('utilisateur');
-  return data ? JSON.parse(data) : null;
-}
-// Mot de passe oublié — étape 1 : demander un code
-demanderReset(login: string): Observable<any> {
-  return this.http.post(
-    `${this.apiUrl}/auth/mot-de-passe-oublie`,
-    { login },
-    { responseType: 'text' }
-  );
-}
+  getDemandesAValider(idUtilisateur: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/validation/a-valider/${idUtilisateur}`);
+  }
 
-// Mot de passe oublié — étape 2 : valider le code + nouveau mot de passe
-reinitialiserMotDePasse(data: any): Observable<any> {
-  return this.http.post(
-    `${this.apiUrl}/auth/reinitialiser-mot-de-passe`,
-    data,
-    { responseType: 'text' }
-  );
-}
-// ============================================
-// DEMANDES DE CONGÉ
-// ============================================
+  getEtapesValidation(idDemande: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/validation/demande/${idDemande}/etapes`);
+  }
 
-getTypesConge(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.apiUrl}/types-conge`);
-}
+  validerEtape(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/validation/valider`, data, { responseType: 'text' });
+  }
 
-getJoursFeries(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.apiUrl}/jours-feries`);
-}
+  refuserEtape(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/validation/refuser`, data, { responseType: 'text' });
+  }
 
-creerDemandeConge(data: any): Observable<any> {
-  return this.http.post(`${this.apiUrl}/demandes-conge`, data);
-}
+  // ============================================================
+  // DIRECTIONS (gestion structure)
+  // ============================================================
 
-uploaderJustificatif(idDemande: number, fichier: File): Observable<any> {
-  const formData = new FormData();
-  formData.append('fichier', fichier);
-  return this.http.post(`${this.apiUrl}/demandes-conge/${idDemande}/justificatif`, formData, { responseType: 'text' });
-}
+  getDirectionsGestion(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/directions`);
+  }
 
+  getDirectionsArchivees(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/directions/archivees`);
+  }
+
+  creerDirection(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/directions`, data);
+  }
+
+  modifierDirection(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/directions/${id}`, data);
+  }
+
+  archiverDirection(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/directions/${id}/archiver`, {}, { responseType: 'text' });
+  }
+
+  restaurerDirection(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/directions/${id}/restaurer`, {}, { responseType: 'text' });
+  }
+
+  // ============================================================
+  // UNITÉS ORGANISATIONNELLES (divisions + services régionaux)
+  // ============================================================
+
+  getUnites(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/unites`);
+  }
+
+  getUnitesArchivees(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/unites/archivees`);
+  }
+
+  creerUnite(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/unites`, data);
+  }
+
+  modifierUnite(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/unites/${id}`, data);
+  }
+
+  archiverUnite(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/unites/${id}/archiver`, {}, { responseType: 'text' });
+  }
+
+  restaurerUnite(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/unites/${id}/restaurer`, {}, { responseType: 'text' });
+  }
 }

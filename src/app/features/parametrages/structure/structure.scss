@@ -1,0 +1,30 @@
+.page-header {
+  margin-bottom: 20px;
+  h2 { font-size: 22px; font-weight: 700; color: #1a1a1a; margin: 0; }
+  p { color: #888; font-size: 14px; margin: 4px 0 0; }
+}
+
+.onglets-principaux {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.onglet-pr {
+  display: flex; align-items: center; gap: 8px;
+  background: #f4f6f4; border: 1px solid transparent;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+  color: #666; cursor: pointer;
+  transition: all 0.15s;
+  i { font-size: 15px; }
+  &:hover { background: #eef2ee; }
+  &.actif {
+    background: #1B4D3E; color: #fff;
+    box-shadow: 0 2px 8px rgba(27,77,62,0.25);
+  }
+}
+
+.contenu-onglet {
+  background: transparent;
+}

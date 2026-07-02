@@ -53,7 +53,22 @@
 .requis { color: #d32f2f; font-size: 12px; font-weight: 600; }
 .w-full { width: 100%; }
 
-/* Aperçu inline (dans le formulaire) */
+/* Message d'erreur dates */
+.erreur-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fdecea;
+  border-left: 4px solid #d32f2f;
+  border-radius: 8px;
+  color: #d32f2f;
+  font-size: 13px;
+  margin-bottom: 16px;
+  i { font-size: 1rem; }
+}
+
+/* Aperçu inline */
 .apercu-inline {
   display: flex;
   align-items: center;
@@ -69,6 +84,7 @@
   strong { font-weight: 700; }
 }
 
+/* Upload */
 .upload-zone {
   display: flex;
   flex-direction: column;
@@ -108,6 +124,7 @@
   border-top: 1px solid #f0f0f0;
 }
 
+/* Carte de droite */
 .recap-card { position: sticky; top: 20px; }
 
 .recap-titre {
@@ -117,6 +134,12 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 16px;
+}
+
+.recap-intro {
+  color: #888;
+  font-size: 13px;
+  margin: 0 0 16px;
 }
 
 .apercu-jours {
@@ -164,21 +187,7 @@
 .cat-deductible { background: #EAF3DE; color: #1B4D3E; }
 .cat-sans-solde { background: #fdecea; color: #d32f2f; }
 
-@media (max-width: 900px) {
-  .demande-grid { grid-template-columns: 1fr; }
-  .recap-card { position: static; }
-  .form-row { grid-template-columns: 1fr; }
-}
-
-/* ============================================
-   MODALE DE CONFIRMATION
-   ============================================ */
-.confirm-intro {
-  color: #888;
-  font-size: 14px;
-  margin: 0 0 16px;
-}
-
+/* Récap de confirmation (mode récap) */
 .confirm-recap {
   display: flex;
   flex-direction: column;
@@ -186,13 +195,14 @@
   background: #f8faf8;
   border-radius: 10px;
   padding: 8px 16px;
+  margin-bottom: 16px;
 }
 
 .confirm-ligne {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid #ececec;
   &:last-child { border-bottom: none; }
@@ -210,19 +220,23 @@
   color: #1a1a1a;
   font-weight: 600;
   text-align: right;
+  small { font-weight: 400; color: #888; font-size: 11px; }
 }
 
-.confirm-duree {
-  .confirm-valeur {
-    color: #1B4D3E;
-    font-size: 16px;
-    font-weight: 800;
-  }
+.confirm-duree .confirm-valeur {
+  color: #1B4D3E;
+  font-size: 16px;
+  font-weight: 800;
 }
 
-.confirm-footer {
+.recap-actions {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
   gap: 10px;
-  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .demande-grid { grid-template-columns: 1fr; }
+  .recap-card { position: static; }
+  .form-row { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,257 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="page-header">
+ 
+  @if (demandes.length > 0) {
+    <span class="badge-attente">{{ demandes.length }} en attente</span>
+  }
+</div>
+
+@if (chargement) {
+  <div class="etat-vide">Chargement…</div>
+} @else if (demandes.length === 0) {
+  <div class="etat-vide">
+    <i class="pi pi-check-circle"></i>
+    <p>Aucune demande à valider pour le moment.</p>
+  </div>
+} @else {
+  <div class="liste-demandes">
+    @for (d of demandes; track d.idEtape) {
+      <div class="demande-card" [class.carte-finale]="d.etapeFinale">
+
+        <div class="demande-head">
+          <div class="agent-info">
+            <div class="avatar">{{ initiales(d) }}</div>
+            <div>
+              <div class="agent-nom">{{ d.prenomAgent }} {{ d.nomAgent }}</div>
+              <div class="agent-fonction">{{ d.profilAgent || d.matriculeAgent }}</div>
+            </div>
+          </div>
+          @if (d.etapeFinale) {
+            <span class="badge-etape badge-final"><i class="pi pi-verified"></i> Validation finale</span>
+          } @else {
+           <span class="badge-etape">
+  <i class="pi pi-hourglass"></i>
+  À valider par : {{ d.libelleEtape }}
+</span>
+          }
+        </div>
+
+        <div class="demande-infos">
+          <div class="info-bloc">
+            <span class="info-label">Demandé le</span>
+            <span class="info-val">{{ d.dateCreation | date:'dd/MM/yy à HH:mm' }}</span>
+          </div>
+          <div class="info-bloc">
+            <span class="info-label">Période</span>
+            <span class="info-val">{{ d.dateDebut | date:'dd/MM/yy' }} → {{ d.dateFin | date:'dd/MM/yy' }}</span>
+          </div>
+          <div class="info-bloc">
+            <span class="info-label">Durée</span>
+            <span class="info-val">{{ d.nombreJours }} jour(s)</span>
+          </div>
+          @if (d.motif) {
+            <div class="info-bloc info-motif">
+              <span class="info-label">Motif</span>
+              <span class="info-val">{{ d.motif }}</span>
+            </div>
+          }
+        </div>
+
+        @if (refusEnCours === d.idEtape) {
+          <div class="refus-zone">
+            <textarea [(ngModel)]="commentaireRefus" rows="2" placeholder="Motif du refus (obligatoire)" class="refus-input"></textarea>
+            <div class="refus-actions">
+              <p-button label="Annuler" [text]="true" (onClick)="annulerRefus()"></p-button>
+              <p-button label="Confirmer le refus" severity="danger" (onClick)="confirmerRefus(d)"></p-button>
+            </div>
+          </div>
+        } @else {
+          <div class="demande-actions">
+            <p-button label="Détail" icon="pi pi-eye" [outlined]="true" (onClick)="ouvrirDetail(d)"></p-button>
+            <p-button label="Refuser" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="ouvrirRefus(d)"></p-button>
+            @if (d.etapeFinale) {
+              <p-button label="Valider définitivement" icon="pi pi-verified" severity="success" (onClick)="approuver(d)"></p-button>
+            } @else {
+              <p-button label="Approuver" icon="pi pi-check" (onClick)="approuver(d)"></p-button>
+            }
+          </div>
+        }
+
+      </div>
+    }
+  </div>
+}
+
+<!-- ================= MODALE DÉTAIL ================= -->
+<p-dialog
+  [(visible)]="detailVisible"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+  header="Détail de la demande"
+  (onHide)="fermerDetail()">
+
+  @if (demandeDetail) {
+    <div class="detail-contenu">
+
+      <!-- Bloc 1 : agent (badge = profil du demandeur) -->
+      <div class="detail-agent">
+        <div class="avatar-lg">{{ initiales(demandeDetail) }}</div>
+        <div>
+          <div class="detail-agent-nom">{{ demandeDetail.prenomAgent }} {{ demandeDetail.nomAgent }}</div>
+          <div class="detail-agent-fonction">{{ demandeDetail.fonctionAgent || demandeDetail.matriculeAgent }}</div>
+        </div>
+        @if (demandeDetail.profilAgent) {
+          <span class="badge-fonction">{{ demandeDetail.profilAgent }}</span>
+        }
+      </div>
+
+      <!-- Bloc 2 : détails demande -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Informations</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Catégorie</span>
+            <span class="detail-value">{{ libelleCategorie(demandeDetail.categorieConge) }}</span>
+          </div>
+          @if (demandeDetail.fonctionAgent) {
+            <div class="detail-item">
+              <span class="detail-label">Fonction</span>
+              <span class="detail-value">{{ demandeDetail.fonctionAgent }}</span>
+            </div>
+          }
+          @if (afficherType()) {
+            <div class="detail-item">
+              <span class="detail-label">Type de congé</span>
+              <span class="detail-value">{{ demandeDetail.libelleTypeConge }}</span>
+            </div>
+          }
+          <div class="detail-item">
+            <span class="detail-label">Durée</span>
+            <span class="detail-value">{{ demandeDetail.nombreJours }} jour(s)</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date de début</span>
+            <span class="detail-value">{{ demandeDetail.dateDebut | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date de fin</span>
+            <span class="detail-value">{{ demandeDetail.dateFin | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Demandé le</span>
+            <span class="detail-value">{{ demandeDetail.dateCreation | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+        </div>
+        @if (demandeDetail.motif) {
+          <div class="detail-motif">
+            <span class="detail-label">Motif</span>
+            <p>{{ demandeDetail.motif }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- Bloc 3 : solde -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Solde de l'agent</div>
+        @if (chargementSolde) {
+          <div class="solde-chargement">Chargement du solde…</div>
+        } @else if (soldeAgent) {
+          <div class="solde-grid">
+            <div class="solde-carte solde-principal">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesReliquat ?? 0 }}</span>
+              <span class="solde-libelle">Reliquat (jours restants)</span>
+            </div>
+            <div class="solde-carte">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesAcquis ?? 0 }}</span>
+              <span class="solde-libelle">Acquis</span>
+            </div>
+            <div class="solde-carte">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesEchus ?? 0 }}</span>
+              <span class="solde-libelle">Échus</span>
+            </div>
+          </div>
+          @if (demandeDetail.nombreJours > (soldeAgent.nbCongesReliquat ?? 0)) {
+            <div class="solde-alerte">
+              <i class="pi pi-exclamation-triangle"></i>
+              La durée demandée ({{ demandeDetail.nombreJours }} j) dépasse le reliquat disponible.
+            </div>
+          }
+        } @else {
+          <div class="solde-chargement">Solde indisponible.</div>
+        }
+      </div>
+
+      <!-- Bloc 4 : processus de validation -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Processus de validation</div>
+        @if (chargementEtapes) {
+          <div class="solde-chargement">Chargement du circuit…</div>
+        } @else if (etapesCircuit.length > 0) {
+          <div class="circuit">
+            @for (e of etapesCircuit; track e.id) {
+              <div class="circuit-etape"
+                   [class.etape-validee]="e.statut === 'VALIDEE'"
+                   [class.etape-refusee]="e.statut === 'REFUSEE'"
+                   [class.etape-attente]="e.statut === 'EN_ATTENTE'">
+                <div class="circuit-marqueur">
+                  @if (e.statut === 'VALIDEE') { <i class="pi pi-check"></i> }
+                  @else if (e.statut === 'REFUSEE') { <i class="pi pi-times"></i> }
+                  @else { <span class="circuit-num">{{ e.ordre }}</span> }
+                </div>
+                <div class="circuit-contenu">
+                  <div class="circuit-ligne1">
+                    <span class="circuit-libelle">{{ e.libelle }}</span>
+                    <span class="circuit-statut">
+                      {{ e.statut === 'VALIDEE' ? 'Validée' :
+                         e.statut === 'REFUSEE' ? 'Refusée' : 'En attente' }}
+                    </span>
+                  </div>
+                  @if (e.nomValidateur) {
+                    <div class="circuit-validateur">
+                      Par {{ e.nomValidateur }}
+                      @if (e.dateAction) { • {{ e.dateAction | date:'dd/MM/yy à HH:mm' }} }
+                    </div>
+                  }
+                  @if (e.commentaire) {
+                    <div class="circuit-commentaire">« {{ e.commentaire }} »</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="solde-chargement">Aucune étape.</div>
+        }
+      </div>
+
+      <!-- Bloc 5 : décision -->
+      <div class="detail-section">
+        @if (demandeDetail.etapeFinale) {
+          <div class="avert-finale">
+            <i class="pi pi-exclamation-triangle"></i>
+            Votre approbation clôturera la demande et déduira les jours du solde.
+          </div>
+        }
+
+        <!-- Commentaire optionnel (approbation ou refus) -->
+        <div class="detail-commentaire">
+          <label>Commentaire <small>(optionnel)</small></label>
+          <textarea [(ngModel)]="commentaireDetail" rows="2"
+            placeholder="Ajoutez une note ou un motif…" class="refus-input"></textarea>
+        </div>
+
+        <div class="detail-decision">
+          <p-button label="Refuser" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="refuserDepuisDetail()"></p-button>
+          @if (demandeDetail.etapeFinale) {
+            <p-button label="Valider définitivement" icon="pi pi-verified" severity="success" (onClick)="approuver(demandeDetail, true)"></p-button>
+          } @else {
+            <p-button label="Approuver" icon="pi pi-check" (onClick)="approuver(demandeDetail, true)"></p-button>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+</p-dialog>

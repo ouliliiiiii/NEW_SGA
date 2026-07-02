@@ -1,83 +1,61 @@
-.topbar {
-  background: #fff;
-  padding: 14px 24px;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  height: 80px;
-}
-
-.page-title {
-  font-size: 25px;
-  font-weight: 900;
-  color: #1a1a1a;
-}
-
-.topbar-icons {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.ticon {
-  font-size: 22px;
-  cursor: pointer;
-  color: #555;
-  position: relative;
-  transition: transform 0.15s;
-
-  &:hover {
-    transform: scale(1.1);
-  }
-}
-
-.notif-badge {
-  position: absolute;
-  top: -5px;
-  right: -6px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #D4A017;
-  color: #fff;
-  font-size: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-}
+/* ===== TOPBAR ===== */
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 24px;
-  height: 60px;
+  height: 80px;                       /* hauteur unique — ajuste ici */
   background: #fff;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
+/* Bloc titre : icône + titre + sous-titre */
+.page-title-bloc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-icone {
+  font-size: 22px;
+  color: #1B4D3E;
+}
+
+.page-textes {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
 .page-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
 }
 
+.page-soustitre {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+/* ===== ICÔNES DROITE ===== */
 .topbar-icons {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ticon {
   position: relative;
   cursor: pointer;
   color: #555;
+  transition: transform 0.15s, color 0.15s;
 
   &:hover {
     color: #1B4D3E;
+    transform: scale(1.1);
   }
 }
 
@@ -85,28 +63,19 @@
   position: absolute;
   top: -6px;
   right: -6px;
-  background: #d32f2f;
-  color: white;
-  border-radius: 50%;
   width: 16px;
   height: 16px;
-  font-size: 10px;
+  border-radius: 50%;
+  background: #D4A017;
+  color: #fff;
+  font-size: 9px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Bouton déconnexion rouge */
-::ng-deep .btn-deconnexion.p-button {
-  color: #d32f2f !important;
-  font-size: 18px !important;
-
-  &:hover {
-    background: rgba(211, 47, 47, 0.1) !important;
-  }
-}
-/* Menu profil */
+/* ===== MENU PROFIL ===== */
 .profil-menu-container {
   position: relative;
 }

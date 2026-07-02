@@ -1,5 +1,17 @@
 <div class="topbar">
-  <div class="page-title">{{ titrePage }}</div>
+
+  <!-- Titre avec icône et sous-titre -->
+  <div class="page-title-bloc">
+    @if (iconeActuelle) {
+      <i [class]="iconeActuelle" class="page-icone"></i>
+    }
+    <div class="page-textes">
+      <div class="page-title">{{ titreActuel }}</div>
+      @if (sousTitreActuel) {
+        <div class="page-soustitre">{{ sousTitreActuel }}</div>
+      }
+    </div>
+  </div>
 
   <div class="topbar-icons">
 

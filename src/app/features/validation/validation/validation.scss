@@ -1,0 +1,433 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  h2 { font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0; }
+  p { color: #888; font-size: 14px; margin: 4px 0 0; }
+}
+
+.badge-attente {
+  background: #FFF3CD;
+  color: #856404;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.etat-vide {
+  text-align: center;
+  padding: 60px 20px;
+  color: #aaa;
+  i { font-size: 2.5rem; color: #1B4D3E; display: block; margin-bottom: 12px; }
+  p { font-size: 15px; margin: 0; }
+}
+
+.liste-demandes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.demande-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  border-left: 4px solid #D4A017;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  padding: 20px 24px;
+}
+
+.demande-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.agent-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #D4A017;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.agent-nom { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+.agent-fonction { font-size: 13px; color: #888; }
+
+.badge-etape {
+  background: #EAF3DE;
+  color: #1B4D3E;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.demande-infos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.info-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  background: #f8faf8;
+  border-radius: 8px;
+}
+.info-motif { grid-column: 1 / -1; }
+.info-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+.info-val { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+
+.demande-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.refus-zone {
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+.refus-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e0c4c4;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  &:focus { outline: none; border-color: #d32f2f; }
+}
+.refus-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+  .demande-infos { grid-template-columns: 1fr; }
+  .demande-actions { flex-wrap: wrap; }
+}
+/* ===== À AJOUTER dans validation.scss ===== */
+
+/* Carte en validation finale : liseré doré */
+.demande-card.carte-finale {
+  border: 1px solid #D4A017;
+  box-shadow: 0 2px 12px rgba(212, 160, 23, 0.15);
+}
+
+/* Badge de validation finale (doré) */
+.badge-etape.badge-final {
+  background: #D4A017;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  i { font-size: 13px; }
+}
+
+/* Bandeau d'avertissement pour la validation finale */
+.avert-finale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #FEF7E6;
+  border-left: 3px solid #D4A017;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #8A6D0B;
+  i { color: #D4A017; }
+}
+
+/* ===== MODALE DÉTAIL — à ajouter dans validation.scss ===== */
+
+.detail-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Bloc agent */
+.detail-agent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #1B4D3E;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+.detail-agent-nom { font-weight: 700; font-size: 16px; color: #1a1a1a; }
+.detail-agent-fonction { font-size: 13px; color: #888; }
+.detail-agent .badge-etape { margin-left: auto; }
+
+/* Sections */
+.detail-section {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 16px;
+}
+.detail-section-titre {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #999;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.detail-item { display: flex; flex-direction: column; gap: 2px; }
+.detail-label { font-size: 12px; color: #999; }
+.detail-value { font-size: 14px; color: #333; font-weight: 600; }
+
+.detail-motif {
+  margin-top: 12px;
+  p { margin: 4px 0 0; font-size: 14px; color: #444; line-height: 1.4; }
+}
+
+/* Solde */
+.solde-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.solde-carte {
+  background: #f8faf8;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.solde-principal {
+  background: #EAF3DE;
+  border-color: #D4E8C2;
+}
+.solde-nombre { font-size: 22px; font-weight: 800; color: #1B4D3E; }
+.solde-libelle { font-size: 11px; color: #777; text-align: center; }
+.solde-chargement { color: #999; font-size: 13px; padding: 8px 0; }
+
+.solde-alerte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #FDECEA;
+  border-left: 3px solid #d32f2f;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #a13029;
+  i { color: #d32f2f; }
+}
+
+/* Décision */
+.detail-decision {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+/* ===== BADGE FONCTION (au lieu de l'étape) ===== */
+.badge-fonction {
+  margin-left: auto;
+  background: #EAF3DE;
+  color: #1B4D3E;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ===== PROCESSUS DE VALIDATION — design amélioré ===== */
+.circuit {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 4px 0;
+}
+
+.circuit-etape {
+  display: flex;
+  gap: 16px;
+  padding: 6px 0 18px;
+  position: relative;
+}
+.circuit-etape:last-child { padding-bottom: 0; }
+
+/* Ligne verticale continue entre les pastilles */
+.circuit-etape:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 38px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #d9e2dd, #eee);
+}
+
+/* Pastille */
+.circuit-marqueur {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 1;
+  background: #fff;
+  border: 2px solid #e0e0e0;
+  color: #aaa;
+  transition: all 0.2s;
+}
+.circuit-num { font-size: 13px; font-weight: 700; }
+
+/* États */
+.etape-validee .circuit-marqueur {
+  background: #1B4D3E;
+  border-color: #1B4D3E;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(27, 77, 62, 0.25);
+}
+.etape-refusee .circuit-marqueur {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.25);
+}
+.etape-attente .circuit-marqueur {
+  background: #fff;
+  border-color: #D4A017;
+  color: #D4A017;
+  /* Halo pulsant sur l'étape en cours */
+  box-shadow: 0 0 0 4px rgba(212, 160, 23, 0.15);
+}
+
+/* Contenu */
+.circuit-contenu {
+  flex: 1;
+  padding-top: 4px;
+}
+.circuit-ligne1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.circuit-libelle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.etape-attente .circuit-libelle { color: #1a1a1a; }
+
+/* Badge de statut (pilule) */
+.circuit-statut {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.etape-validee .circuit-statut { background: #E7F1E9; color: #1B4D3E; }
+.etape-refusee .circuit-statut { background: #FDECEA; color: #d32f2f; }
+.etape-attente .circuit-statut { background: #FDF4E0; color: #B8860B; }
+
+.circuit-validateur {
+  font-size: 12px;
+  color: #999;
+  margin-top: 3px;
+}
+
+.circuit-commentaire {
+  font-size: 13px;
+  color: #444;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #f7f9f7;
+  border-left: 3px solid #cdd8d1;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.4;
+}
+.etape-refusee .circuit-commentaire {
+  background: #fdf4f3;
+  border-left-color: #f0b4ae;
+}
+
+/* ===== Champ commentaire dans le détail — à ajouter dans validation.scss ===== */
+.detail-commentaire {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    small { font-weight: 400; color: #999; }
+  }
+  .refus-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    &:focus { outline: none; border-color: #1B4D3E; }
+  }
+}
+.badge-etape {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FDF4E0;
+  color: #B8860B;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  i { font-size: 12px; }
+}

@@ -14,6 +14,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { TooltipModule } from 'primeng/tooltip';
 import { ToastModule } from 'primeng/toast';
 import { TabsModule } from 'primeng/tabs';
+import { Droits } from '../../../core/services/droits';
 
 @Component({
   selector: 'app-employes',
@@ -65,7 +66,8 @@ export class Employes implements OnInit {
     private messageService: MessageService,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+      public droits: Droits
   ) {
     this.employeForm = this.fb.group({
       matricule:          ['', Validators.required],

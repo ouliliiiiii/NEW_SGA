@@ -1,9 +1,10 @@
 <p-toast position="top-right"></p-toast>
 
 <div class="page-header">
-  <h2>Gestion des employés</h2>
-  <p-button label="Ajouter un employé" icon="pi pi-plus" (onClick)="ouvrirModale()"></p-button>
-</div>
+ 
+ @if (droits.peutGererEmployes()) {
+    <p-button label="Ajouter un employé" icon="pi pi-plus" (onClick)="ouvrirModale()"></p-button>
+  }</div>
 
 <!-- TABLEAU -->
 <div class="table-card">
@@ -25,8 +26,9 @@
         <th>Téléphone</th>
         <th>Email professionnel</th>
         <th>Statut</th>
-        <th style="width: 180px; text-align: center;">Actions</th>
-      </tr>
+@if (droits.peutGererEmployes()) {
+  <th style="width: 180px; text-align: center;">Actions</th>
+}      </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-employe let-rowIndex="rowIndex">
@@ -43,26 +45,28 @@
             {{ employe.statut }}
           </span>
         </td>
-        <td>
-          <div class="actions">
-            <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
-              pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
-              (onClick)="consulterEmploye(employe)"></p-button>
-            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
-              pTooltip="Modifier" tooltipPosition="top" styleClass="btn-modifier"
-              (onClick)="modifierEmploye(employe)"></p-button>
-            @if (employe.statut === 'ACTIF') {
-              <p-button icon="pi pi-ban" [rounded]="true" [text]="true"
-                pTooltip="Suspendre" tooltipPosition="top" styleClass="btn-desactiver"
-                (onClick)="changerStatutAgent(employe, 'SUSPENDU')"></p-button>
-            }
-            @if (employe.statut === 'SUSPENDU' || employe.statut === 'SORTI') {
-              <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true"
-                pTooltip="Réactiver" tooltipPosition="top" styleClass="btn-activer"
-                (onClick)="changerStatutAgent(employe, 'ACTIF')"></p-button>
-            }
-          </div>
-        </td>
+       @if (droits.peutGererEmployes()) {
+  <td>
+    <div class="actions">
+      <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
+        pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
+        (onClick)="consulterEmploye(employe)"></p-button>
+      <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
+        pTooltip="Modifier" tooltipPosition="top" styleClass="btn-modifier"
+        (onClick)="modifierEmploye(employe)"></p-button>
+      @if (employe.statut === 'ACTIF') {
+        <p-button icon="pi pi-ban" [rounded]="true" [text]="true"
+          pTooltip="Suspendre" tooltipPosition="top" styleClass="btn-desactiver"
+          (onClick)="changerStatutAgent(employe, 'SUSPENDU')"></p-button>
+      }
+      @if (employe.statut === 'SUSPENDU' || employe.statut === 'SORTI') {
+        <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true"
+          pTooltip="Réactiver" tooltipPosition="top" styleClass="btn-activer"
+          (onClick)="changerStatutAgent(employe, 'ACTIF')"></p-button>
+      }
+    </div>
+  </td>
+}
       </tr>
     </ng-template>
   </p-table>

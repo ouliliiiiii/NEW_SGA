@@ -1,21 +1,20 @@
 <div class="welcome">
   <div class="w-avatar">
-    MB
+    {{ initiales }}
     <div class="online"></div>
   </div>
   <div class="w-info">
-    <div class="w-name">Madame Barro</div>
-    <div class="w-mat">CSU-158 · Responsable RH</div>
+    <div class="w-name">{{ profil?.prenom }} {{ profil?.nom }}</div>
+    <div class="w-mat">{{ profil?.matricule }} · {{ profil?.libelleFonction || profil?.poste || '—' }}</div>
   </div>
   <div class="w-time">
-    <div class="w-date">Mardi 12 mai 2026</div>
-    <div class="w-clock">14:13</div>
+    <div class="w-date">{{ maintenant | date:'EEEE d MMMM y' }}</div>
+    <div class="w-clock">{{ maintenant | date:'HH:mm' }}</div>
   </div>
 </div>
 
 <div class="tabs-card">
 
-  <!-- Les boutons d'onglets -->
   <div class="tabs-buttons">
     <button [class.active]="ongletActif === 'solde'" (click)="changerOnglet('solde')">Solde</button>
     <button [class.active]="ongletActif === 'pro'" (click)="changerOnglet('pro')">Infos professionnelles</button>
@@ -24,56 +23,61 @@
 
   <div class="tabs-content">
 
-    <!-- Le contenu qui change -->
-   @if (ongletActif === 'solde') {
-  <div class="solde-grid">
-    <div class="sb">
-      <div class="sb-label">Total congés acquis</div>
-      <div class="sbv">158</div>
-    </div>
-    <div class="sb">
-      <div class="sb-label">Total congés pris</div>
-      <div class="sbv">158</div>
-    </div>
-    <div class="sb">
-      <div class="sb-label">Reliquat des congés</div>
-      <div class="sbv">158</div>
-    </div>
-    <div class="sb">
-      <div class="sb-label">Congés échus</div>
-      <div class="sbv">158</div>
-    </div>
-    <div class="sb">
-      <div class="sb-label">Congés en cours</div>
-      <div class="sbv">158</div>
-    </div>
-    <div class="sb">
-      <div class="sb-label">Supplémentaires</div>
-      <div class="sbv">158</div>
-    </div>
-  </div>
-}
+    <!-- ONGLET SOLDE -->
+    @if (ongletActif === 'solde') {
+      @if (solde) {
+        <div class="solde-grid">
+          <div class="sb">
+            <div class="sb-label">Total congés acquis</div>
+            <div class="sbv">{{ solde.nbCongesAcquis || 0 }}</div>
+          </div>
+          <div class="sb">
+            <div class="sb-label">Total congés pris</div>
+            <div class="sbv">{{ solde.nbJourPrisDeductible || 0 }}</div>
+          </div>
+          <div class="sb">
+            <div class="sb-label">Reliquat des congés</div>
+            <div class="sbv">{{ solde.nbCongesReliquat || 0 }}</div>
+          </div>
+          <div class="sb">
+            <div class="sb-label">Congés échus</div>
+            <div class="sbv">{{ solde.nbCongesEchus || 0 }}</div>
+          </div>
+          <div class="sb">
+            <div class="sb-label">Congés en cours</div>
+            <div class="sbv">{{ solde.nbCongesEncours || 0 }}</div>
+          </div>
+          <div class="sb">
+            <div class="sb-label">Supplémentaires</div>
+            <div class="sbv">{{ solde.nbCongesSupplementaire || 0 }}</div>
+          </div>
+        </div>
+      } @else {
+        <div class="solde-vide">Aucun solde disponible pour le moment.</div>
+      }
+    }
 
+    <!-- ONGLET INFOS PRO -->
     @if (ongletActif === 'pro') {
       <div class="info-grid">
-        <div class="ii"><div class="il">Matricule</div><div class="iv">CSU-158</div></div>
-        <div class="ii"><div class="il">Poste</div><div class="iv">Responsable RH</div></div>
-        <div class="ii"><div class="il">Département</div><div class="iv">Ressources Humaines</div></div>
-        <div class="ii"><div class="il">Type de contrat</div><div class="iv">CDI</div></div>
-        <div class="ii"><div class="il">Date d'embauche</div><div class="iv">01/03/2020</div></div>
-        <div class="ii"><div class="il">Statut</div><div class="iv">● Actif</div></div>
+        <div class="ii"><div class="il">Matricule</div><div class="iv">{{ profil?.matricule || '—' }}</div></div>
+        <div class="ii"><div class="il">Poste</div><div class="iv">{{ profil?.libelleFonction || profil?.poste || '—' }}</div></div>
+        <div class="ii"><div class="il">Département</div><div class="iv">{{ profil?.libelleDirection || '—' }}</div></div>
+        <div class="ii"><div class="il">Type de contrat</div><div class="iv">{{ profil?.typeContrat || '—' }}</div></div>
+        <div class="ii"><div class="il">Date d'embauche</div><div class="iv">{{ profil?.dateEmbauche ? (profil.dateEmbauche | date:'dd/MM/yyyy') : '—' }}</div></div>
+        <div class="ii"><div class="il">Statut</div><div class="iv">● {{ profil?.statut || '—' }}</div></div>
       </div>
     }
 
-    @if (ongletActif === 'perso') 
-    {
+    <!-- ONGLET INFOS PERSO -->
+    @if (ongletActif === 'perso') {
       <div class="info-grid">
-        <div class="ii"><div class="il">Nom</div><div class="iv">Barro</div></div>
-        <div class="ii"><div class="il">Prénom</div><div class="iv">Madame</div></div>
-        <div class="ii"><div class="il">Email</div><div class="iv">m.barro@sga.sn</div></div>
-        <div class="ii"><div class="il">Téléphone</div><div class="iv">+221 77 000 00 00</div></div>
-        <div class="ii"><div class="il">Situation matrimoniale</div><div class="iv">Marié(e)</div></div>
-        <div class="ii"><div class="il">Nombre d'enfants</div><div class="iv">2 enfants</div></div>
+        <div class="ii"><div class="il">Nom</div><div class="iv">{{ profil?.nom || '—' }}</div></div>
+        <div class="ii"><div class="il">Prénom</div><div class="iv">{{ profil?.prenom || '—' }}</div></div>
+        <div class="ii"><div class="il">Email</div><div class="iv">{{ profil?.email || '—' }}</div></div>
+        <div class="ii"><div class="il">Téléphone</div><div class="iv">{{ profil?.telephone || '—' }}</div></div>
+        <div class="ii"><div class="il">Ville</div><div class="iv">{{ profil?.ville || '—' }}</div></div>
+        <div class="ii"><div class="il">Nombre d'enfants</div><div class="iv">{{ profil?.nbEnfants || 0 }} enfant(s)</div></div>
       </div>
     }
 

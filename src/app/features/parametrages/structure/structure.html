@@ -1,0 +1,19 @@
+
+
+<!-- Onglets principaux -->
+<div class="onglets-principaux">
+  <button class="onglet-pr" [class.actif]="ongletPrincipal === 'directions'" (click)="ongletPrincipal = 'directions'">
+    <i class="pi pi-building"></i> Directions
+  </button>
+  <button class="onglet-pr" [class.actif]="ongletPrincipal === 'unites'" (click)="ongletPrincipal = 'unites'">
+    <i class="pi pi-sitemap"></i> Divisions & Services régionaux
+  </button>
+</div>
+
+<div class="contenu-onglet">
+  @if (ongletPrincipal === 'directions') {
+    <app-directions></app-directions>
+  } @else {
+    <app-unites></app-unites>
+  }
+</div>

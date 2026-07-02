@@ -9,7 +9,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { DatePickerModule } from 'primeng/datepicker';
-import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 
 @Component({
@@ -18,7 +17,7 @@ import { ToastModule } from 'primeng/toast';
   imports: [
     CommonModule, ReactiveFormsModule,
     ButtonModule, InputTextModule, TextareaModule,
-    SelectModule, DatePickerModule, DialogModule, ToastModule
+    SelectModule, DatePickerModule, ToastModule
   ],
   providers: [MessageService],
   templateUrl: './nouvelle-demande.html',
@@ -29,6 +28,7 @@ export class NouvelleDemande implements OnInit {
   demandeForm: FormGroup;
   chargement = false;
   today = new Date();
+  minDateFin: Date = new Date();
 
   agents: any[] = [];
   typesConge: any[] = [];
@@ -37,12 +37,16 @@ export class NouvelleDemande implements OnInit {
 
   typeSelectionne: any = null;
   apercuJours: number | null = null;
+  erreurDates = '';
+
+  // Le champ Type n'est visible que pour la catégorie NON_DEDUCTIBLE
+  afficherChampType = false;
 
   fichierJustificatif: File | null = null;
   nomFichier = '';
 
-  // Modale de confirmation
-  afficherConfirmation = false;
+  // false = formulaire visible ; true = récap dans la carte de droite
+  modeRecap = false;
 
   categories = [
     { label: 'Déductible', value: 'DEDUCTIBLE' },
@@ -76,21 +80,67 @@ export class NouvelleDemande implements OnInit {
   }
 
   ngOnInit() {
-    this.authService.getAgents().subscribe(d => { this.agents = d; this.cdr.detectChanges(); });
+    // Chargement des agents filtrés par la direction de l'utilisateur connecté,
+    // puis triés par ordre alphabétique (prénom, nom).
+    this.authService.getAgents().subscribe(d => {
+      const user = this.authService.getUtilisateurConnecte();
+      const idDirectionUser = user ? user.idDirection : null;
+
+      let liste = (idDirectionUser != null)
+        ? d.filter((a: any) => a.idDirection === idDirectionUser)
+        : d;
+
+      liste.sort((a: any, b: any) => {
+        const nomA = `${a.prenom} ${a.nom}`.toLowerCase();
+        const nomB = `${b.prenom} ${b.nom}`.toLowerCase();
+        return nomA.localeCompare(nomB);
+      });
+
+      this.agents = liste;
+      this.cdr.detectChanges();
+    });
+
     this.authService.getTypesConge().subscribe(d => { this.typesConge = d; this.cdr.detectChanges(); });
     this.authService.getJoursFeries().subscribe(d => { this.joursFeries = d; this.cdr.detectChanges(); });
 
     this.demandeForm.get('categorie')!.valueChanges.subscribe((cat) => {
       this.typesFiltres = this.typesConge.filter(t => t.categorie === cat);
       this.demandeForm.get('idTypeConge')!.reset();
-      this.demandeForm.get('idTypeConge')!.enable();
       this.typeSelectionne = null;
+
+      // Le champ Type ne s'affiche que pour NON_DEDUCTIBLE (plusieurs types).
+      // Pour DEDUCTIBLE et SANS_SOLDE, il n'y a qu'un type -> auto-sélection.
+      if (cat === 'NON_DEDUCTIBLE') {
+        this.afficherChampType = true;
+        this.demandeForm.get('idTypeConge')!.enable();
+      } else {
+        this.afficherChampType = false;
+        if (this.typesFiltres.length > 0) {
+          const unique = this.typesFiltres[0];
+          this.demandeForm.get('idTypeConge')!.setValue(unique.id);
+          this.typeSelectionne = unique;
+        }
+        this.demandeForm.get('idTypeConge')!.disable();
+      }
+
       this.calculerApercu();
       this.cdr.detectChanges();
     });
 
     this.demandeForm.get('idTypeConge')!.valueChanges.subscribe(() => this.majTypeEtApercu());
-    this.demandeForm.get('dateDebut')!.valueChanges.subscribe(() => this.calculerApercu());
+
+    // Date de début : met à jour le minimum de la date de fin
+    this.demandeForm.get('dateDebut')!.valueChanges.subscribe((d) => {
+      if (d) {
+        this.minDateFin = new Date(d);
+        const fin = this.demandeForm.value.dateFin;
+        if (fin && new Date(fin) < new Date(d)) {
+          this.demandeForm.get('dateFin')!.setValue(null);
+        }
+      }
+      this.calculerApercu();
+    });
+
     this.demandeForm.get('dateFin')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentDebut')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentFin')!.valueChanges.subscribe(() => this.calculerApercu());
@@ -102,20 +152,22 @@ export class NouvelleDemande implements OnInit {
     this.calculerApercu();
   }
 
-  // Décompte dès que les 2 dates sont là.
-  // Sans type choisi -> jours ouvrés par défaut. Avec type -> on respecte sa règle.
   calculerApercu() {
-    const v = this.demandeForm.value;
-    if (!v.dateDebut || !v.dateFin) {
-      this.apercuJours = null;
-      return;
-    }
+    const v = this.demandeForm.getRawValue();
+    this.erreurDates = '';
+
+    if (!v.dateDebut || !v.dateFin) { this.apercuJours = null; this.cdr.detectChanges(); return; }
 
     const d1 = new Date(v.dateDebut);
     const d2 = new Date(v.dateFin);
-    if (d2 < d1) { this.apercuJours = null; return; }
 
-    // Par défaut jours ouvrés ; si un type est choisi, on suit sa règle
+    if (d2 < d1) {
+      this.erreurDates = 'La date de fin doit être postérieure ou égale à la date de début.';
+      this.apercuJours = null;
+      this.cdr.detectChanges();
+      return;
+    }
+
     const joursOuvres = this.typeSelectionne ? this.typeSelectionne.compteJoursOuvres : true;
 
     let compteur = 0;
@@ -170,10 +222,10 @@ export class NouvelleDemande implements OnInit {
     this.nomFichier = '';
   }
 
-  // --- Helpers pour la modale récap (afficher des libellés lisibles) ---
+  // Libellés lisibles pour le récap
   get nomAgentChoisi(): string {
     const a = this.agents.find(x => x.id === this.demandeForm.value.idAgent);
-    return a ? `${a.nom} ${a.prenom} (${a.matricule})` : '—';
+    return a ? `${a.prenom} ${a.nom} (${a.matricule})` : '—';
   }
   get libelleType(): string {
     return this.typeSelectionne ? this.typeSelectionne.libelle : '—';
@@ -183,30 +235,55 @@ export class NouvelleDemande implements OnInit {
     return m ? m.label : '—';
   }
 
-  // Clic sur "Soumettre" -> on ouvre la modale au lieu d'envoyer
-  ouvrirConfirmation() {
+  // Données figées affichées dans le récap (capturées avant le disable)
+  recapData: any = null;
+
+  passerEnRecap() {
     if (this.demandeForm.invalid) {
       this.messageService.add({ severity: 'warn', summary: 'Formulaire incomplet', detail: 'Vérifiez les champs obligatoires', life: 4000 });
+      return;
+    }
+    if (this.erreurDates) {
+      this.messageService.add({ severity: 'warn', summary: 'Dates invalides', detail: this.erreurDates, life: 4000 });
       return;
     }
     if (this.typeSelectionne?.justificatifRequis && !this.fichierJustificatif) {
       this.messageService.add({ severity: 'warn', summary: 'Justificatif requis', detail: 'Ce type de congé nécessite une pièce justificative', life: 5000 });
       return;
     }
-    this.afficherConfirmation = true;
+
+    const v = this.demandeForm.getRawValue();
+    const cat = this.categories.find(c => c.value === v.categorie);
+    this.recapData = {
+      agent:       this.nomAgentChoisi,
+      categorie:   cat ? cat.label : '—',
+      type:        this.afficherChampType && this.typeSelectionne ? this.typeSelectionne.libelle : null,
+      dateDebut:   v.dateDebut,
+      momentDebut: this.libelleMoment(v.momentDebut),
+      dateFin:     v.dateFin,
+      momentFin:   this.libelleMoment(v.momentFin),
+      duree:       this.apercuJours,
+      motif:       v.motif,
+      justificatif: this.nomFichier || 'Aucun'
+    };
+
+    this.modeRecap = true;
+    this.demandeForm.disable({ emitEvent: false });
+    this.cdr.detectChanges();
   }
 
-  // "Modifier" dans la modale -> simplement la fermer
-  fermerConfirmation() {
-    this.afficherConfirmation = false;
+  retourFormulaire() {
+    this.modeRecap = false;
+    this.demandeForm.enable({ emitEvent: false });
+    if (!this.afficherChampType) {
+      this.demandeForm.get('idTypeConge')!.disable({ emitEvent: false });
+    }
+    this.cdr.detectChanges();
   }
 
-  // "Confirmer l'envoi" -> envoi réel
   confirmerEnvoi() {
     this.chargement = true;
     const v = this.demandeForm.getRawValue();
-
-    // Demandeur = utilisateur connecté (depuis localStorage)
     const utilisateur = this.authService.getUtilisateurConnecte();
 
     const data = {
@@ -227,7 +304,6 @@ export class NouvelleDemande implements OnInit {
             next: () => this.succes(),
             error: () => {
               this.chargement = false;
-              this.afficherConfirmation = false;
               this.messageService.add({ severity: 'warn', summary: 'Demande créée', detail: 'Mais le justificatif n a pas pu être envoyé', life: 5000 });
             }
           });
@@ -237,7 +313,6 @@ export class NouvelleDemande implements OnInit {
       },
       error: (err) => {
         this.chargement = false;
-        this.afficherConfirmation = false;
         this.messageService.add({ severity: 'error', summary: 'Erreur', detail: err.error || 'Échec de la création', life: 5000 });
       }
     });
@@ -245,7 +320,7 @@ export class NouvelleDemande implements OnInit {
 
   private succes() {
     this.chargement = false;
-    this.afficherConfirmation = false;
+    this.modeRecap = false;
     this.messageService.add({ severity: 'success', summary: 'Succès', detail: 'Demande de congé enregistrée', life: 4000 });
     this.demandeForm.reset({ momentDebut: 'JOURNEE', momentFin: 'JOURNEE' });
     this.demandeForm.get('idTypeConge')!.disable();
@@ -253,6 +328,8 @@ export class NouvelleDemande implements OnInit {
     this.apercuJours = null;
     this.typeSelectionne = null;
     this.typesFiltres = [];
+    this.erreurDates = '';
+    this.afficherChampType = false;
   }
 
   private formaterDate(date: any): string {

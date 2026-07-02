@@ -1,13 +1,11 @@
 <p-toast position="top-right"></p-toast>
 
-<div class="page-header">
-  <h2>Nouvelle demande de congé</h2>
-  <p>Renseignez les informations de la demande</p>
-</div>
+
 
 <form [formGroup]="demandeForm">
   <div class="demande-grid">
 
+    <!-- ========== FORMULAIRE (gauche) ========== -->
     <div class="form-card">
 
       <div class="section-titre"><i class="pi pi-user"></i> Agent concerné</div>
@@ -16,7 +14,7 @@
         <p-select formControlName="idAgent" [options]="agents" optionLabel="nom" optionValue="id"
           [filter]="true" filterBy="nom,prenom,matricule" placeholder="Sélectionnez un agent" class="w-full">
           <ng-template let-agent pTemplate="item">
-            <span>{{ agent.nom }} {{ agent.prenom }} — {{ agent.matricule }}</span>
+            <span>{{ agent.prenom }} {{ agent.nom }}  — {{ agent.matricule }}</span>
           </ng-template>
         </p-select>
       </div>
@@ -29,35 +27,45 @@
           <p-select formControlName="categorie" [options]="categories" optionLabel="label" optionValue="value"
             placeholder="Choisissez une catégorie" class="w-full"></p-select>
         </div>
-        <div class="champ">
-          <label>Type de congé <span class="requis">*</span></label>
-          <p-select formControlName="idTypeConge" [options]="typesFiltres" optionLabel="libelle" optionValue="id"
-            placeholder="Sélectionnez un type" class="w-full"></p-select>
-        </div>
+        @if (afficherChampType) {
+          <div class="champ">
+            <label>Type de congé <span class="requis">*</span></label>
+            <p-select formControlName="idTypeConge" [options]="typesFiltres" optionLabel="libelle" optionValue="id"
+              placeholder="Sélectionnez un type" class="w-full"></p-select>
+          </div>
+        }
       </div>
 
       <div class="form-row">
         <div class="champ">
           <label>Date de début <span class="requis">*</span></label>
-          <p-datepicker formControlName="dateDebut" dateFormat="dd/mm/yy" [minDate]="today" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+          <p-datepicker formControlName="dateDebut" dateFormat="dd/mm/yy" [minDate]="today" placeholder="JJ/MM/AAAA" class="w-full" (onSelect)="calculerApercu()"></p-datepicker>
         </div>
         <div class="champ">
           <label>Moment</label>
-          <p-select formControlName="momentDebut" [options]="moments" optionLabel="label" optionValue="value" class="w-full"></p-select>
+          <p-select formControlName="momentDebut" [options]="moments" optionLabel="label" optionValue="value" class="w-full" (onChange)="calculerApercu()"></p-select>
         </div>
       </div>
 
       <div class="form-row">
         <div class="champ">
           <label>Date de fin <span class="requis">*</span></label>
-          <p-datepicker formControlName="dateFin" dateFormat="dd/mm/yy" [minDate]="today" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+          <p-datepicker formControlName="dateFin" dateFormat="dd/mm/yy" [minDate]="minDateFin" placeholder="JJ/MM/AAAA" class="w-full" (onSelect)="calculerApercu()"></p-datepicker>
         </div>
         <div class="champ">
           <label>Moment</label>
-          <p-select formControlName="momentFin" [options]="moments" optionLabel="label" optionValue="value" class="w-full"></p-select>
+          <p-select formControlName="momentFin" [options]="moments" optionLabel="label" optionValue="value" class="w-full" (onChange)="calculerApercu()"></p-select>
         </div>
       </div>
 
+      <!-- Message d'erreur dates -->
+      @if (erreurDates) {
+        <div class="erreur-dates">
+          <i class="pi pi-exclamation-triangle"></i> {{ erreurDates }}
+        </div>
+      }
+
+      <!-- Aperçu durée dans le formulaire -->
       @if (apercuJours !== null) {
         <div class="apercu-inline">
           <i class="pi pi-calculator"></i>
@@ -102,113 +110,122 @@
           type="button"
           label="Soumettre la demande"
           icon="pi pi-arrow-right"
-          [disabled]="demandeForm.invalid"
-          (onClick)="ouvrirConfirmation()">
+          [disabled]="demandeForm.invalid || erreurDates !== '' || modeRecap"
+          (onClick)="passerEnRecap()">
         </p-button>
       </div>
 
     </div>
 
+    <!-- ========== CARTE DE DROITE ========== -->
     <div class="recap-card">
-      <div class="recap-titre">Récapitulatif</div>
 
-      @if (apercuJours !== null) {
-        <div class="apercu-jours">
-          <span class="apercu-nombre">{{ apercuJours }}</span>
-          <span class="apercu-label">jour(s) décompté(s)</span>
-        </div>
-      } @else {
-        <div class="apercu-vide">
-          Choisissez les dates pour voir le décompte
-        </div>
-      }
+      @if (!modeRecap) {
+        <!-- MODE APERÇU : décompte + règles -->
+        <div class="recap-titre">Récapitulatif</div>
 
-      @if (typeSelectionne) {
-        <div class="recap-regles">
-          <div class="regle-item">
-            <span class="regle-label">Catégorie</span>
-            <span class="regle-valeur badge-cat"
-              [class.cat-deductible]="typeSelectionne.categorie === 'DEDUCTIBLE'"
-              [class.cat-sans-solde]="typeSelectionne.categorie === 'SANS_SOLDE'">
-              {{ typeSelectionne.categorie === 'DEDUCTIBLE' ? 'Déductible' :
-                 typeSelectionne.categorie === 'SANS_SOLDE' ? 'Sans solde' : 'Non déductible' }}
-            </span>
+        @if (apercuJours !== null) {
+          <div class="apercu-jours">
+            <span class="apercu-nombre">{{ apercuJours }}</span>
+            <span class="apercu-label">jour(s) décompté(s)</span>
           </div>
-          <div class="regle-item">
-            <span class="regle-label">Décompte</span>
-            <span class="regle-valeur">{{ typeSelectionne.compteJoursOuvres ? 'Jours ouvrés' : 'Jours calendaires' }}</span>
+        } @else {
+          <div class="apercu-vide">
+            Choisissez les dates pour voir le décompte
           </div>
-          @if (typeSelectionne.dureeMaximale) {
+        }
+
+        @if (typeSelectionne) {
+          <div class="recap-regles">
             <div class="regle-item">
-              <span class="regle-label">Durée max</span>
-              <span class="regle-valeur">{{ typeSelectionne.dureeMaximale }} jours</span>
+              <span class="regle-label">Catégorie</span>
+              <span class="regle-valeur badge-cat"
+                [class.cat-deductible]="typeSelectionne.categorie === 'DEDUCTIBLE'"
+                [class.cat-sans-solde]="typeSelectionne.categorie === 'SANS_SOLDE'">
+                {{ typeSelectionne.categorie === 'DEDUCTIBLE' ? 'Déductible' :
+                   typeSelectionne.categorie === 'SANS_SOLDE' ? 'Sans solde' : 'Non déductible' }}
+              </span>
+            </div>
+            <div class="regle-item">
+              <span class="regle-label">Décompte</span>
+              <span class="regle-valeur">{{ typeSelectionne.compteJoursOuvres ? 'Jours ouvrés' : 'Jours calendaires' }}</span>
+            </div>
+            @if (typeSelectionne.dureeMaximale) {
+              <div class="regle-item">
+                <span class="regle-label">Durée max</span>
+                <span class="regle-valeur">{{ typeSelectionne.dureeMaximale }} jours</span>
+              </div>
+            }
+            <div class="regle-item">
+              <span class="regle-label">Justificatif</span>
+              <span class="regle-valeur">{{ typeSelectionne.justificatifRequis ? 'Requis' : 'Optionnel' }}</span>
+            </div>
+          </div>
+        }
+      } @else {
+        <!-- MODE RÉCAP : confirmation avant envoi -->
+        <div class="recap-titre">Confirmer la demande</div>
+        <p class="recap-intro">Vérifiez les informations avant l'envoi définitif.</p>
+
+        <div class="confirm-recap">
+          <div class="confirm-ligne">
+            <span class="confirm-label">Agent</span>
+            <span class="confirm-valeur">{{ recapData.agent }}</span>
+          </div>
+          <div class="confirm-ligne">
+            <span class="confirm-label">Catégorie</span>
+            <span class="confirm-valeur">{{ recapData.categorie }}</span>
+          </div>
+          @if (recapData.type) {
+            <div class="confirm-ligne">
+              <span class="confirm-label">Type</span>
+              <span class="confirm-valeur">{{ recapData.type }}</span>
             </div>
           }
-          <div class="regle-item">
-            <span class="regle-label">Justificatif</span>
-            <span class="regle-valeur">{{ typeSelectionne.justificatifRequis ? 'Requis' : 'Optionnel' }}</span>
+          <div class="confirm-ligne">
+            <span class="confirm-label">Du</span>
+            <span class="confirm-valeur">
+              {{ recapData.dateDebut | date:'dd/MM/yyyy' }}<br>
+              <small>{{ recapData.momentDebut }}</small>
+            </span>
+          </div>
+          <div class="confirm-ligne">
+            <span class="confirm-label">Au</span>
+            <span class="confirm-valeur">
+              {{ recapData.dateFin | date:'dd/MM/yyyy' }}<br>
+              <small>{{ recapData.momentFin }}</small>
+            </span>
+          </div>
+          <div class="confirm-ligne confirm-duree">
+            <span class="confirm-label">Durée totale</span>
+            <span class="confirm-valeur">{{ recapData.duree }} jour(s)</span>
+          </div>
+          @if (recapData.motif) {
+            <div class="confirm-ligne">
+              <span class="confirm-label">Motif</span>
+              <span class="confirm-valeur">{{ recapData.motif }}</span>
+            </div>
+          }
+          <div class="confirm-ligne">
+            <span class="confirm-label">Justificatif</span>
+            <span class="confirm-valeur">{{ recapData.justificatif }}</span>
           </div>
         </div>
+
+        <div class="recap-actions">
+          <p-button label="Modifier" [outlined]="true" icon="pi pi-pencil" type="button"
+            (onClick)="retourFormulaire()" [disabled]="chargement" styleClass="w-full"></p-button>
+          <p-button
+            type="button"
+            [label]="chargement ? 'Envoi...' : 'Confirmer la demande'"
+            [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+            (onClick)="confirmerEnvoi()"
+            [disabled]="chargement"
+            styleClass="w-full"></p-button>
+        </div>
       }
+
     </div>
 
   </div>
 </form>
-
-<!-- MODALE DE CONFIRMATION -->
-<p-dialog
-  header="Confirmer la demande"
-  [(visible)]="afficherConfirmation"
-  [modal]="true"
-  [style]="{width: '520px'}"
-  [draggable]="false">
-
-  <p class="confirm-intro">Vérifiez les informations avant l'envoi définitif.</p>
-
-  <div class="confirm-recap">
-    <div class="confirm-ligne">
-      <span class="confirm-label">Agent</span>
-      <span class="confirm-valeur">{{ nomAgentChoisi }}</span>
-    </div>
-    <div class="confirm-ligne">
-      <span class="confirm-label">Type de congé</span>
-      <span class="confirm-valeur">{{ libelleType }}</span>
-    </div>
-    <div class="confirm-ligne">
-      <span class="confirm-label">Du</span>
-      <span class="confirm-valeur">
-        {{ demandeForm.value.dateDebut | date:'dd/MM/yyyy' }} ({{ libelleMoment(demandeForm.value.momentDebut) }})
-      </span>
-    </div>
-    <div class="confirm-ligne">
-      <span class="confirm-label">Au</span>
-      <span class="confirm-valeur">
-        {{ demandeForm.value.dateFin | date:'dd/MM/yyyy' }} ({{ libelleMoment(demandeForm.value.momentFin) }})
-      </span>
-    </div>
-    <div class="confirm-ligne confirm-duree">
-      <span class="confirm-label">Durée totale</span>
-      <span class="confirm-valeur">{{ apercuJours }} jour(s)</span>
-    </div>
-    @if (demandeForm.value.motif) {
-      <div class="confirm-ligne">
-        <span class="confirm-label">Motif</span>
-        <span class="confirm-valeur">{{ demandeForm.value.motif }}</span>
-      </div>
-    }
-    <div class="confirm-ligne">
-      <span class="confirm-label">Justificatif</span>
-      <span class="confirm-valeur">{{ nomFichier || 'Aucun' }}</span>
-    </div>
-  </div>
-
-  <div class="confirm-footer">
-    <p-button label="Modifier" [outlined]="true" icon="pi pi-pencil" (onClick)="fermerConfirmation()" [disabled]="chargement"></p-button>
-    <p-button
-      [label]="chargement ? 'Envoi...' : 'Confirmer l envoi'"
-      [icon]="chargement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
-      (onClick)="confirmerEnvoi()"
-      [disabled]="chargement">
-    </p-button>
-  </div>
-</p-dialog>
