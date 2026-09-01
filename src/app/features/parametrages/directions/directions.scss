@@ -52,3 +52,15 @@
   label { font-size: 13px; font-weight: 600; color: #555; }
   input { width: 100%; }
 }
+.type-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.type-dg { background: #1B4D3E; color: #fff; }
+.type-sg { background: #2E7D5B; color: #fff; }
+.type-cellule { background: #FFF3CD; color: #856404; }
+.type-direction { background: #EAF3DE; color: #1B4D3E; }
+.w-full { width: 100%; }

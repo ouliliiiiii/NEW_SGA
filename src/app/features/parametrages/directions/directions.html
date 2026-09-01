@@ -2,7 +2,7 @@
 
 @if (droits.peutGererParametrages()) {
   <div class="bloc-header">
-    <p-button label="Nouvelle direction" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+    <p-button label="Nouvelle direction / cellule" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
   </div>
 }
 
@@ -17,85 +17,100 @@
 
 @if (ongletActif === 'actives') {
   <div class="table-wrap">
-    <table class="tbl">
-      <thead>
+    <p-table [value]="actives" [paginator]="true" [rows]="10"
+             [rowsPerPageOptions]="[10, 25, 50]"
+             [showCurrentPageReport]="true"
+             currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords}"
+             [tableStyle]="{'min-width': '50rem'}">
+      <ng-template pTemplate="header">
         <tr>
-          <th>Code</th>
-          <th>Libellé</th>
+          <th pSortableColumn="code">Code <p-sortIcon field="code"></p-sortIcon></th>
+          <th pSortableColumn="libelle">Libellé <p-sortIcon field="libelle"></p-sortIcon></th>
+          <th>Type</th>
+          <th>Rattachement</th>
+          @if (droits.peutGererParametrages()) { <th class="ta-right">Actions</th> }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-d>
+        <tr>
+          <td><span class="code-badge">{{ d.code }}</span></td>
+          <td>{{ d.libelle }}</td>
+          <td><span class="type-badge" [ngClass]="classeType(d)">{{ libelleType(d) }}</span></td>
+          <td>{{ d.libelleParent || '—' }}</td>
           @if (droits.peutGererParametrages()) {
-            <th class="ta-right">Actions</th>
+            <td class="ta-right">
+              <div class="actions-cell">
+                <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(d)"></p-button>
+                <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(d)"></p-button>
+              </div>
+            </td>
           }
         </tr>
-      </thead>
-      <tbody>
-        @for (d of actives; track d.id) {
-          <tr>
-            <td><span class="code-badge">{{ d.code }}</span></td>
-            <td>{{ d.libelle }}</td>
-            @if (droits.peutGererParametrages()) {
-              <td class="ta-right">
-                <div class="actions-cell">
-                  <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(d)"></p-button>
-                  <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(d)"></p-button>
-                </div>
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 3 : 2" class="vide">Aucune direction active</td></tr>
-        }
-      </tbody>
-    </table>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune direction active</td></tr>
+      </ng-template>
+    </p-table>
   </div>
 }
 
 @if (ongletActif === 'archivees') {
   <div class="table-wrap">
-    <table class="tbl">
-      <thead>
+    <p-table [value]="archivees" [paginator]="true" [rows]="10"
+             [rowsPerPageOptions]="[10, 25, 50]"
+             [tableStyle]="{'min-width': '50rem'}">
+      <ng-template pTemplate="header">
         <tr>
-          <th>Code</th>
-          <th>Libellé</th>
+          <th>Code</th><th>Libellé</th><th>Type</th><th>Rattachement</th>
+          @if (droits.peutGererParametrages()) { <th class="ta-right">Actions</th> }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-d>
+        <tr class="ligne-archivee">
+          <td><span class="code-badge gris">{{ d.code }}</span></td>
+          <td>{{ d.libelle }}</td>
+          <td>{{ libelleType(d) }}</td>
+          <td>{{ d.libelleParent || '—' }}</td>
           @if (droits.peutGererParametrages()) {
-            <th class="ta-right">Actions</th>
+            <td class="ta-right">
+              <div class="actions-cell">
+                <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(d)"></p-button>
+              </div>
+            </td>
           }
         </tr>
-      </thead>
-      <tbody>
-        @for (d of archivees; track d.id) {
-          <tr class="ligne-archivee">
-            <td><span class="code-badge gris">{{ d.code }}</span></td>
-            <td>{{ d.libelle }}</td>
-            @if (droits.peutGererParametrages()) {
-              <td class="ta-right">
-                <div class="actions-cell">
-                  <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(d)"></p-button>
-                </div>
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 3 : 2" class="vide">Aucune direction archivée</td></tr>
-        }
-      </tbody>
-    </table>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune direction archivée</td></tr>
+      </ng-template>
+    </p-table>
   </div>
 }
 
 <p-dialog
-  [header]="modeEdition ? 'Modifier la direction' : 'Nouvelle direction'"
+  [header]="modeEdition ? 'Modifier' : 'Nouvelle direction / cellule'"
   [(visible)]="modaleVisible"
   [modal]="true"
-  [style]="{ width: '440px' }">
+  [style]="{ width: '460px' }">
 
   <div class="form-modale">
     <div class="champ">
       <label>Code</label>
-      <input pInputText [(ngModel)]="courante.code" placeholder="Ex. DSI" />
+      <input pInputText [(ngModel)]="courante.code" placeholder="Ex. CEL-RH" />
     </div>
     <div class="champ">
       <label>Libellé</label>
-      <input pInputText [(ngModel)]="courante.libelle" placeholder="Ex. Direction des Systèmes d'Information" />
+      <input pInputText [(ngModel)]="courante.libelle" placeholder="Ex. Cellule Ressources Humaines" />
+    </div>
+    <div class="champ">
+      <label>Type</label>
+      <p-select [(ngModel)]="courante.type" [options]="typesDirection" optionLabel="label" optionValue="value"
+        placeholder="Choisir le type" styleClass="w-full"></p-select>
+    </div>
+    <div class="champ">
+      <label>Rattachement (parent)</label>
+      <p-select [(ngModel)]="courante.idParent" [options]="parentsPossibles" optionLabel="libelle" optionValue="id"
+        placeholder="Rattacher à (DG ou SG)" [showClear]="true" styleClass="w-full"></p-select>
     </div>
   </div>
 

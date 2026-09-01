@@ -5,12 +5,18 @@ import { Accueil } from './features/accueil/accueil';
 import { TypesConges } from './features/parametrages/types-conges/types-conges';
 import { JoursFeries } from './features/parametrages/jours-feries/jours-feries';
 import { NouvelleDemande } from './features/gestion_absences/nouvelle-demande/nouvelle-demande';
+import { MesDemandes } from './features/gestion_absences/mes-demandes/mes-demandes';
 import { Employes } from './features/employes/employes/employes';
 import { DetailEmploye } from './features/employes/detail-employe/detail-employe';
 import { Profil } from './features/profil/profil/profil';
 import { MotDePasseOublie } from './features/auth/mot-de-passe-oublie/mot-de-passe-oublie';
 import { Validation } from './features/validation/validation/validation';
 import { Structure } from './features/parametrages/structure/structure';
+import { Regularisation } from './features/regularisation/regularisation';
+import { Historique } from './features/historique/historique';
+import { Dashboard } from './features/dashboard/dashboard';
+
+
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -23,12 +29,16 @@ export const routes: Routes = [
             { path: 'accueil', component: Accueil },
             { path: 'parametrages/types-conges', component: TypesConges },
             { path: 'parametrages/jours-feries', component: JoursFeries },
-             { path: 'parametrages/structure', component: Structure },
+            { path: 'parametrages/structure', component: Structure },
             { path: 'gestion_absences/nouvelle-demande', component: NouvelleDemande },
+            { path: 'gestion_absences/mes-demandes', component: MesDemandes },
             { path: 'employes', component: Employes },
             { path: 'profil', component: Profil },
+             { path: 'regularisation', component: Regularisation },
             { path: 'employes/:id', component: DetailEmploye },
             { path: 'validation', component: Validation },
+             { path: 'historique', component: Historique },
+             { path: 'dashboard', component: Dashboard },
             
             ]
         }

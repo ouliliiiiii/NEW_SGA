@@ -65,6 +65,14 @@
         </div>
       }
 
+      <!-- Alerte congés échus insuffisants (déductible) -->
+      @if (echusInsuffisants) {
+        <div class="alerte-echus">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ messageEchus }}
+        </div>
+      }
+
       <!-- Aperçu durée dans le formulaire -->
       @if (apercuJours !== null) {
         <div class="apercu-inline">
@@ -110,7 +118,7 @@
           type="button"
           label="Soumettre la demande"
           icon="pi pi-arrow-right"
-          [disabled]="demandeForm.invalid || erreurDates !== '' || modeRecap"
+          [disabled]="demandeForm.invalid || erreurDates !== '' || modeRecap || echusInsuffisants"
           (onClick)="passerEnRecap()">
         </p-button>
       </div>
@@ -160,6 +168,16 @@
               <span class="regle-label">Justificatif</span>
               <span class="regle-valeur">{{ typeSelectionne.justificatifRequis ? 'Requis' : 'Optionnel' }}</span>
             </div>
+
+            <!-- Congés échus disponibles (uniquement pour le déductible) -->
+            @if (estDeductible && soldeAgentChoisi) {
+              <div class="regle-item">
+                <span class="regle-label">Congés échus dispo.</span>
+                <span class="regle-valeur" [class.echus-ko]="echusDisponibles <= 0">
+                  {{ echusDisponibles }} jour(s)
+                </span>
+              </div>
+            }
           </div>
         }
       } @else {

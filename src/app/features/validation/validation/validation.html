@@ -1,22 +1,31 @@
 <p-toast position="top-right"></p-toast>
 
-<div class="page-header">
- 
-  @if (demandes.length > 0) {
-    <span class="badge-attente">{{ demandes.length }} en attente</span>
-  }
-</div>
+
+
+<!-- Onglets admin : courantes / finales -->
+@if (droits.estAdmin()) {
+  <div class="val-onglets">
+    <button class="val-onglet" [class.actif]="ongletActif === 'courantes'" (click)="ongletActif = 'courantes'">
+      <i class="pi pi-inbox"></i> Validations courantes
+      <span class="val-compte">{{ demandesCourantes.length }}</span>
+    </button>
+    <button class="val-onglet" [class.actif]="ongletActif === 'finales'" (click)="ongletActif = 'finales'">
+      <i class="pi pi-verified"></i> Validations finales
+      <span class="val-compte">{{ demandesFinales.length }}</span>
+    </button>
+  </div>
+}
 
 @if (chargement) {
   <div class="etat-vide">Chargement…</div>
-} @else if (demandes.length === 0) {
+} @else if (demandesAffichees.length === 0) {
   <div class="etat-vide">
     <i class="pi pi-check-circle"></i>
     <p>Aucune demande à valider pour le moment.</p>
   </div>
 } @else {
   <div class="liste-demandes">
-    @for (d of demandes; track d.idEtape) {
+    @for (d of demandesAffichees; track d.idEtape) {
       <div class="demande-card" [class.carte-finale]="d.etapeFinale">
 
         <div class="demande-head">
@@ -30,10 +39,7 @@
           @if (d.etapeFinale) {
             <span class="badge-etape badge-final"><i class="pi pi-verified"></i> Validation finale</span>
           } @else {
-           <span class="badge-etape">
-  <i class="pi pi-hourglass"></i>
-  À valider par : {{ d.libelleEtape }}
-</span>
+            <span class="badge-etape"><i class="pi pi-hourglass"></i> À valider par : {{ d.libelleEtape }}</span>
           }
         </div>
 
@@ -58,26 +64,45 @@
           }
         </div>
 
-        @if (refusEnCours === d.idEtape) {
+               @if (refusEnCours === d.idEtape) {
           <div class="refus-zone">
             <textarea [(ngModel)]="commentaireRefus" rows="2" placeholder="Motif du refus (obligatoire)" class="refus-input"></textarea>
             <div class="refus-actions">
-              <p-button label="Annuler" [text]="true" (onClick)="annulerRefus()"></p-button>
-              <p-button label="Confirmer le refus" severity="danger" (onClick)="confirmerRefus(d)"></p-button>
+              <p-button label="Annuler" [text]="true"
+                [disabled]="etapeEnCours === d.idEtape"
+                (onClick)="annulerRefus()"></p-button>
+              <p-button
+                [label]="etapeEnCours === d.idEtape ? 'Traitement...' : 'Confirmer le refus'"
+                [icon]="etapeEnCours === d.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-times'"
+                severity="danger"
+                [disabled]="etapeEnCours === d.idEtape || !commentaireRefus || !commentaireRefus.trim()"
+                (onClick)="confirmerRefus(d)"></p-button>
             </div>
           </div>
         } @else {
           <div class="demande-actions">
-            <p-button label="Détail" icon="pi pi-eye" [outlined]="true" (onClick)="ouvrirDetail(d)"></p-button>
-            <p-button label="Refuser" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="ouvrirRefus(d)"></p-button>
+            <p-button label="Détail" icon="pi pi-eye" [outlined]="true"
+              [disabled]="etapeEnCours === d.idEtape"
+              (onClick)="ouvrirDetail(d)"></p-button>
+            <p-button label="Refuser" icon="pi pi-times" severity="danger" [outlined]="true"
+              [disabled]="etapeEnCours === d.idEtape"
+              (onClick)="ouvrirRefus(d)"></p-button>
             @if (d.etapeFinale) {
-              <p-button label="Valider définitivement" icon="pi pi-verified" severity="success" (onClick)="approuver(d)"></p-button>
+              <p-button
+                [label]="etapeEnCours === d.idEtape ? 'Validation...' : 'Valider définitivement'"
+                [icon]="etapeEnCours === d.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-verified'"
+                [disabled]="etapeEnCours === d.idEtape"
+                severity="success"
+                (onClick)="approuver(d)"></p-button>
             } @else {
-              <p-button label="Approuver" icon="pi pi-check" (onClick)="approuver(d)"></p-button>
+              <p-button
+                [label]="etapeEnCours === d.idEtape ? 'Validation...' : 'Approuver'"
+                [icon]="etapeEnCours === d.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+                [disabled]="etapeEnCours === d.idEtape"
+                (onClick)="approuver(d)"></p-button>
             }
           </div>
         }
-
       </div>
     }
   </div>
@@ -235,22 +260,36 @@
           </div>
         }
 
-        <!-- Commentaire optionnel (approbation ou refus) -->
-        <div class="detail-commentaire">
-          <label>Commentaire <small>(optionnel)</small></label>
+       <div class="detail-commentaire">
+          <label>Commentaire <small>(obligatoire en cas de refus)</small></label>
           <textarea [(ngModel)]="commentaireDetail" rows="2"
-            placeholder="Ajoutez une note ou un motif…" class="refus-input"></textarea>
+            placeholder="Motif du refus, ou note pour une approbation…" class="refus-input"></textarea>
         </div>
 
-        <div class="detail-decision">
-          <p-button label="Refuser" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="refuserDepuisDetail()"></p-button>
-          @if (demandeDetail.etapeFinale) {
-            <p-button label="Valider définitivement" icon="pi pi-verified" severity="success" (onClick)="approuver(demandeDetail, true)"></p-button>
-          } @else {
-            <p-button label="Approuver" icon="pi pi-check" (onClick)="approuver(demandeDetail, true)"></p-button>
-          }
-        </div>
+              <div class="detail-decision">
+        <p-button
+          [label]="etapeEnCours === demandeDetail.idEtape ? 'Traitement...' : 'Refuser'"
+          [icon]="etapeEnCours === demandeDetail.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-times'"
+          severity="danger" [outlined]="true"
+          [disabled]="etapeEnCours === demandeDetail.idEtape || !commentaireDetail || !commentaireDetail.trim()"
+          (onClick)="refuserDepuisDetail()"></p-button>
+
+        @if (demandeDetail.etapeFinale) {
+          <p-button
+            [label]="etapeEnCours === demandeDetail.idEtape ? 'Validation...' : 'Valider définitivement'"
+            [icon]="etapeEnCours === demandeDetail.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-verified'"
+            [disabled]="etapeEnCours === demandeDetail.idEtape"
+            severity="success"
+            (onClick)="approuver(demandeDetail, true)"></p-button>
+        } @else {
+          <p-button
+            [label]="etapeEnCours === demandeDetail.idEtape ? 'Validation...' : 'Approuver'"
+            [icon]="etapeEnCours === demandeDetail.idEtape ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+            [disabled]="etapeEnCours === demandeDetail.idEtape"
+            (onClick)="approuver(demandeDetail, true)"></p-button>
+        }
       </div>
+    </div>
 
     </div>
   }

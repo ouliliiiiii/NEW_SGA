@@ -8,11 +8,13 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-directions',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, ToastModule, DialogModule, InputTextModule],
+  imports: [CommonModule, FormsModule, ButtonModule, ToastModule, DialogModule, InputTextModule, SelectModule, TableModule],
   providers: [MessageService],
   templateUrl: './directions.html',
   styleUrl: './directions.scss'
@@ -26,7 +28,17 @@ export class Directions implements OnInit {
 
   modaleVisible = false;
   modeEdition = false;
-  courante: any = { code: '', libelle: '' };
+  courante: any = { code: '', libelle: '', type: 'DIRECTION', idParent: null };
+
+  // Options du type (on ne propose que Direction et Cellule à la création ;
+  // DG et SG existent déjà et ne se recréent pas)
+  typesDirection = [
+    { label: 'Direction', value: 'DIRECTION' },
+    { label: 'Cellule', value: 'CELLULE' }
+  ];
+
+  // Liste des parents possibles (DG et SG)
+  parentsPossibles: any[] = [];
 
   constructor(
     private authService: Auth,
@@ -42,7 +54,13 @@ export class Directions implements OnInit {
 
   chargerActives() {
     this.authService.getDirectionsGestion().subscribe({
-      next: (data) => { this.actives = data; this.cdr.detectChanges(); }
+      next: (data) => {
+        this.actives = data;
+        // Les parents possibles = DG et SG (le sommet)
+        this.parentsPossibles = data.filter((d: any) =>
+          d.type === 'DIRECTION_GENERALE' || d.type === 'SECRETARIAT_GENERAL');
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -52,15 +70,36 @@ export class Directions implements OnInit {
     });
   }
 
+  // Libellé lisible du type
+  libelleType(d: any): string {
+    switch (d.type) {
+      case 'DIRECTION_GENERALE': return 'Direction Générale';
+      case 'SECRETARIAT_GENERAL': return 'Secrétariat Général';
+      case 'CELLULE': return 'Cellule';
+      case 'DIRECTION': return 'Direction';
+      default: return d.type || '—';
+    }
+  }
+
+  // Classe CSS selon le type (pour le badge coloré)
+  classeType(d: any): string {
+    switch (d.type) {
+      case 'DIRECTION_GENERALE': return 'type-dg';
+      case 'SECRETARIAT_GENERAL': return 'type-sg';
+      case 'CELLULE': return 'type-cellule';
+      default: return 'type-direction';
+    }
+  }
+
   ouvrirCreation() {
     this.modeEdition = false;
-    this.courante = { code: '', libelle: '' };
+    this.courante = { code: '', libelle: '', type: 'DIRECTION', idParent: null };
     this.modaleVisible = true;
   }
 
   ouvrirEdition(d: any) {
     this.modeEdition = true;
-    this.courante = { id: d.id, code: d.code, libelle: d.libelle };
+    this.courante = { id: d.id, code: d.code, libelle: d.libelle, type: d.type, idParent: d.idParent };
     this.modaleVisible = true;
   }
 
@@ -70,7 +109,7 @@ export class Directions implements OnInit {
       this.messageService.add({ severity: 'warn', summary: 'Champs requis', detail: 'Code et libellé obligatoires', life: 4000 });
       return;
     }
-    const payload = { code: d.code, libelle: d.libelle };
+    const payload = { code: d.code, libelle: d.libelle, type: d.type, idParent: d.idParent };
     const obs = this.modeEdition
       ? this.authService.modifierDirection(d.id, payload)
       : this.authService.creerDirection(payload);

@@ -18,7 +18,7 @@
 
     <!-- Tableau de bord : validateurs seulement -->
     @if (droits.peutVoirTableauDeBord()) {
-      <div class="nav-item" routerLink="/tableau-de-bord">
+      <div class="nav-item" routerLink="/dashboard">
         <div class="nav-left"> <i class="pi pi-chart-bar nav-icon"></i> Tableau de bord</div>
       </div>
     }
@@ -56,7 +56,7 @@
       @if (droits.peutVoirHistorique()) {
         <div class="sub-item" routerLink="/historique">Historique</div>
       }
-      <div class="sub-item" routerLink="/archive">Archive</div>
+      <div class="sub-item" routerLink="/gestion_absences/mes-demandes">Mes demandes</div>
     </div>
 
     <!-- PARAMÉTRAGES : visible par tous (les actions sont restreintes dans les pages) -->
@@ -70,6 +70,7 @@
       <div class="sub-item" routerLink="/parametrages/types-conges">Types de congés</div>
       <div class="sub-item" routerLink="/parametrages/jours-feries">Jours fériés</div>
       <div class="sub-item" routerLink="/parametrages/structure">Structure</div>
+      
     </div>
 
   </nav>

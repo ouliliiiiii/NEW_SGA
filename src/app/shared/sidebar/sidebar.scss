@@ -87,13 +87,27 @@
 }
 
 /* SOUS-MENU */
+
 .submenu {
   overflow: hidden;
   max-height: 0;
   transition: max-height 0.3s ease;
 
   &.open {
-    max-height: 250px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  /* Barre de défilement discrète */
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 

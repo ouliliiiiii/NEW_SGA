@@ -156,3 +156,75 @@
     background: #fdecea !important;
   }
 }
+.notif-container {
+  position: relative;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 340px;
+  max-height: 420px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  font-weight: 600;
+}
+
+.notif-tout-lu {
+  background: none;
+  border: none;
+  color: #1B4D3E;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.notif-liste {
+  overflow-y: auto;
+}
+
+.notif-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f2f2f2;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-item:hover {
+  background: #f8f9fa;
+}
+.notif-item.non-lu {
+  background: #eaf3ee;
+}
+.notif-item.non-lu:hover {
+  background: #dfeee5;
+}
+
+.notif-item-message {
+  font-size: 13px;
+  color: #333;
+  margin-bottom: 4px;
+}
+.notif-item-date {
+  font-size: 11px;
+  color: #999;
+}
+
+.notif-vide {
+  padding: 24px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}

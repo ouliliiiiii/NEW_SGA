@@ -1,83 +1,186 @@
 <p-toast position="top-right"></p-toast>
 
 <div class="page-header">
- 
- @if (droits.peutGererEmployes()) {
-    <p-button label="Ajouter un employé" icon="pi pi-plus" (onClick)="ouvrirModale()"></p-button>
-  }</div>
+  <h2>Gestion des employés</h2>
+</div>
+
+<!-- ===== BARRE DE FILTRAGE + IMPORT/EXPORT ===== -->
+<div class="filtre-card">
+  <div class="filtre-haut">
+    <div class="filtre-recherche">
+      <i class="pi pi-search"></i>
+      <input type="text" [(ngModel)]="recherche" placeholder="Nom, prénom, matricule…" />
+    </div>
+
+   
+  </div>
+
+  <div class="filtre-bas">
+    <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="id"
+      placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+
+    <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="id"
+      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
+
+    <p-select [(ngModel)]="filtreProfil" [options]="profils" optionLabel="libelle" optionValue="id"
+      placeholder="Profil" [showClear]="true" styleClass="filtre-select"></p-select>
+          <p-select [(ngModel)]="filtreSexe" [options]="optionsSexe" optionLabel="label" optionValue="value"
+      placeholder="Sexe" [showClear]="true" styleClass="filtre-select"></p-select>
+          <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
+      placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select"></p-select>
+    <button class="btn-reinit" (click)="reinitialiserFiltres()">
+      <i class="pi pi-refresh"></i> Réinitialiser
+    </button>
+  </div>
+</div>
+
+<div class="liste-header">
+  <span class="liste-compteur">Liste des employés ({{ nombreEmployes }})</span>
+  @if (droits.peutGererEmployes()) {
+     <div class="filtre-actions">
+      <p-button label="Importer" icon="pi pi-download" [outlined]="true" [loading]="importEnCours" (onClick)="declencherImport()"></p-button>
+      <p-button label="Exporter" icon="pi pi-upload"  [outlined]="true" (onClick)="exporterEmployes()"></p-button>
+      <input type="file" id="importInput" (change)="onImportFichier($event)" hidden accept=".xlsx,.xls" />
+      <p-button label="Nouvel employé" icon="pi pi-plus" (onClick)="ouvrirModale()"></p-button>
+    </div>
+    
+  }
+</div>
 
 <!-- TABLEAU -->
+ <!-- Onglets Actifs / Inactifs -->
+<div class="onglets">
+  <button class="onglet" [class.actif]="ongletStatut === 'actifs'" (click)="changerOnglet('actifs')">
+    Actifs ({{ nbActifs }})
+  </button>
+  <button class="onglet" [class.actif]="ongletStatut === 'inactifs'" (click)="changerOnglet('inactifs')">
+    Inactifs ({{ nbInactifs }})
+  </button>
+</div>
+
+<!-- Barre d'actions groupées (visible si sélection) -->
+@if (employesSelectionnes.length > 0 && droits.peutGererEmployes()) {
+  <div class="barre-selection">
+    <span>{{ employesSelectionnes.length }} sélectionné(s)</span>
+    <p-button label="Exporter la sélection" icon="pi pi-download" [outlined]="true" (onClick)="exporterSelection()"></p-button>
+    @if (ongletStatut === 'actifs') {
+      <p-button label="Archiver la sélection" icon="pi pi-ban" severity="danger" [outlined]="true" (onClick)="archiverSelection()"></p-button>
+    }
+  </div>
+}
 <div class="table-card">
-  <p-table
-    [value]="employes"
+ <p-table
+    [value]="employesFiltres"
+    [(selection)]="employesSelectionnes"
+    dataKey="id"
     [paginator]="true"
     [rows]="10"
     [rowsPerPageOptions]="[5, 10, 25, 50]"
     [showCurrentPageReport]="true"
     currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} employés"
-    emptyMessage="Aucun employé pour l'instant"
-    [tableStyle]="{'min-width': '60rem'}">
+    emptyMessage="Aucun employé ne correspond aux filtres"
+    [tableStyle]="{'min-width': '70rem'}">
 
     <ng-template pTemplate="header">
       <tr>
-        <th style="width: 60px;">N°</th>
-        <th>Matricule</th>
-        <th>Nom & Prénom</th>
-        <th>Téléphone</th>
-        <th>Email professionnel</th>
-        <th>Statut</th>
-@if (droits.peutGererEmployes()) {
-  <th style="width: 180px; text-align: center;">Actions</th>
-}      </tr>
+        <th style="width: 3rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+        <th pSortableColumn="nom">Nom & Prénom <p-sortIcon field="nom"></p-sortIcon></th>
+        <th pSortableColumn="poste">Poste <p-sortIcon field="poste"></p-sortIcon></th>
+        <th pSortableColumn="libelleProfil">Profil <p-sortIcon field="libelleProfil"></p-sortIcon></th>
+        <th pSortableColumn="libelleDirection">Direction <p-sortIcon field="libelleDirection"></p-sortIcon></th>
+        <th pSortableColumn="libelleUniteo">Division <p-sortIcon field="libelleUniteo"></p-sortIcon></th>
+        <th pSortableColumn="email">Email pro <p-sortIcon field="email"></p-sortIcon></th>
+        @if (droits.peutGererEmployes()) {
+          <th style="width: 180px; text-align: center;">Actions</th>
+        }
+      </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-employe let-rowIndex="rowIndex">
+    <ng-template pTemplate="body" let-employe>
       <tr>
-        <td>{{ rowIndex + 1 }}</td>
-        <td>{{ employe.matricule }}</td>
-        <td><span class="employe-nom">{{ employe.nom }} {{ employe.prenom }}</span></td>
-        <td>{{ employe.telephone || '—' }}</td>
-        <td>{{ employe.email }}</td>
-        <td>
-          <span class="badge-statut"
-            [class.badge-suspendu]="employe.statut === 'SUSPENDU'"
-            [class.badge-sorti]="employe.statut === 'SORTI'">
-            {{ employe.statut }}
-          </span>
-        </td>
-       @if (droits.peutGererEmployes()) {
-  <td>
-    <div class="actions">
-      <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
-        pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
-        (onClick)="consulterEmploye(employe)"></p-button>
-      <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
-        pTooltip="Modifier" tooltipPosition="top" styleClass="btn-modifier"
-        (onClick)="modifierEmploye(employe)"></p-button>
-      @if (employe.statut === 'ACTIF') {
-        <p-button icon="pi pi-ban" [rounded]="true" [text]="true"
-          pTooltip="Suspendre" tooltipPosition="top" styleClass="btn-desactiver"
-          (onClick)="changerStatutAgent(employe, 'SUSPENDU')"></p-button>
-      }
-      @if (employe.statut === 'SUSPENDU' || employe.statut === 'SORTI') {
-        <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true"
-          pTooltip="Réactiver" tooltipPosition="top" styleClass="btn-activer"
-          (onClick)="changerStatutAgent(employe, 'ACTIF')"></p-button>
-      }
-    </div>
-  </td>
-}
+        <td><p-tableCheckbox [value]="employe"></p-tableCheckbox></td>
+        <td><span class="employe-nom">{{ employe.prenom }} {{ employe.nom }}</span></td>
+        <td>{{ employe.poste || '—' }}</td>
+        <td>{{ employe.libelleProfil || '—' }}</td>
+        <td>{{ employe.libelleDirection || '—' }}</td>
+        <td>{{ employe.libelleUniteo || '—' }}</td>
+        <td>{{ employe.email || '—' }}</td>
+        @if (droits.peutGererEmployes()) {
+          <td>
+            <div class="actions">
+              <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
+                pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
+                (onClick)="consulterEmploye(employe)"></p-button>
+              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
+                pTooltip="Modifier" tooltipPosition="top" styleClass="btn-modifier"
+                (onClick)="modifierEmploye(employe)"></p-button>
+              @if (employe.statut === 'ACTIF') {
+                <p-button icon="pi pi-ban" [rounded]="true" [text]="true"
+                  pTooltip="Désactiver" tooltipPosition="top" styleClass="btn-desactiver"
+                  (onClick)="changerStatutAgent(employe, 'INACTIF')"></p-button>
+              }
+              @if (employe.statut === 'INACTIF') {
+                <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true"
+                  pTooltip="Réactiver" tooltipPosition="top" styleClass="btn-activer"
+                  (onClick)="changerStatutAgent(employe, 'ACTIF')"></p-button>
+              }
+            </div>
+          </td>
+        }
       </tr>
     </ng-template>
   </p-table>
 </div>
+
+<!-- ===== POPUP RÉSULTAT D'IMPORT ===== -->
+<p-dialog
+  [(visible)]="resultatImportVisible"
+  [modal]="true"
+  [style]="{ width: '560px' }"
+  [draggable]="false"
+  [header]="resultatImport && resultatImport.erreurs > 0 ? 'Import impossible' : 'Import réussi'"
+  (onHide)="fermerResultatImport()">
+
+  @if (resultatImport) {
+    <div class="import-resultat">
+
+      @if (resultatImport.erreurs === 0) {
+        <!-- CAS SUCCÈS : tout a été importé -->
+        <div class="import-message import-message-ok">
+          <i class="pi pi-check-circle"></i>
+          Import réussi : {{ resultatImport.crees }} employé(s) créé(s) et notifié(s) par email.
+        </div>
+      } @else {
+        <!-- CAS ÉCHEC : rien n'a été importé (tout ou rien) -->
+        <div class="import-message import-message-ko">
+          <i class="pi pi-times-circle"></i>
+          <strong>Impossible d'importer le fichier</strong>
+        </div>
+        <p class="import-sous-message">
+          Aucun employé n'a été importé. Corrigez le(s) {{ resultatImport.erreurs }} erreur(s) ci-dessous puis réessayez :
+        </p>
+        <div class="import-erreurs">
+          @for (msg of resultatImport.messagesErreur; track $index) {
+            <div class="import-erreur-ligne">
+              <i class="pi pi-exclamation-circle"></i> {{ msg }}
+            </div>
+          }
+        </div>
+      }
+
+      <div class="import-actions">
+        <p-button label="Fermer" (onClick)="fermerResultatImport()"></p-button>
+      </div>
+    </div>
+  }
+</p-dialog>
 
 <!-- MODALE AJOUT/MODIFICATION -->
 <p-dialog
   [header]="employeEnModification ? 'Modifier un employé' : 'Ajouter un employé'"
   [(visible)]="afficherModale"
   [modal]="true"
-  [style]="{width: '780px'}"
+ [style]="{width: '90vw', maxWidth: '1100px'}"
   [draggable]="false"
   (onHide)="fermerModale()">
 
@@ -94,9 +197,7 @@
 
       <p-tabpanels>
 
-        <!-- ONGLET 1 : IDENTITE -->
         <p-tabpanel value="0">
-
           <div class="section-titre"><i class="pi pi-user"></i> Identité</div>
           <div class="form-grid">
             <div class="champ">
@@ -128,17 +229,70 @@
               <p-select formControlName="sexe" [options]="sexes" optionLabel="label" optionValue="value" placeholder="Sélectionnez" class="w-full"></p-select>
             </div>
           </div>
-
-          <div class="section-titre"><i class="pi pi-building"></i> Localisation professionnelle</div>
+          <div class="section-titre"><i class="pi pi-shield"></i> Profil & rattachement</div>
           <div class="form-grid">
+
+            <!-- PROFIL EN PREMIER : il pilote tout -->
             <div class="champ">
-              <label>Lieu de travail <span class="requis">*</span></label>
-              <p-select formControlName="idLieuTravail" [options]="lieuxTravail" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+              <label>Profil <span class="requis">*</span></label>
+              <p-select formControlName="idProfil" [options]="profils" optionLabel="libelle" optionValue="id"
+                (onChange)="onChangeProfil()"
+                placeholder="Choisir le profil d'abord" class="w-full"></p-select>
             </div>
-            <div class="champ">
-              <label>Direction/Cellule/CSUR</label>
-              <p-select formControlName="idDirection" [options]="directions" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
-            </div>
+
+            <!-- LIEU DE TRAVAIL : seulement pour CSR et Agent -->
+            @if (afficherLieu) {
+              <div class="champ">
+                <label>Lieu de travail <span class="requis">*</span></label>
+                <p-select formControlName="idLieuTravail" [options]="lieuxTravail" optionLabel="libelle" optionValue="id"
+                  (onChange)="onChangeLieuTravail()"
+                  placeholder="Sélectionnez" class="w-full"></p-select>
+              </div>
+            }
+
+            <!-- DIRECTION / CELLULE : selon le profil -->
+            @if (afficherDirection) {
+              <div class="champ">
+                <label>Direction / Cellule @if (!directionFigee) { <span class="requis">*</span> }</label>
+                <p-select formControlName="idDirection" [options]="directions" optionLabel="libelle" optionValue="id"
+                  (onChange)="onChangeDirection()" [readonly]="directionFigee"
+                  placeholder="Sélectionnez" class="w-full"></p-select>
+              </div>
+            }
+
+            <!-- DIVISION : chef de division, ou agent au siège -->
+            @if (afficherDivision && !estRegional) {
+              <div class="champ">
+                <label>Division</label>
+                <p-select formControlName="idUnite" [options]="unitesFiltrees" optionLabel="libelle" optionValue="id"
+                  (onChange)="onChangeUnite()"
+                  placeholder="Sélectionnez une division" [showClear]="true" class="w-full"></p-select>
+              </div>
+            }
+            @if (afficherDivision && postesDivision.length > 0) {
+          <div class="champ">
+            <label>Poste occupé</label>
+            <p-select formControlName="idPoste" [options]="postesDivision" optionLabel="libelle" optionValue="id"
+              placeholder="Sélectionnez le poste" [showClear]="true" class="w-full"></p-select>
+          </div>
+        }
+
+            <!-- CSUR : cas régional (agent régional ou CSR) -->
+            @if (afficherLieu && estRegional) {
+              <div class="champ">
+                <label>Service Régional (CSUR)</label>
+                <p-select formControlName="idUnite" [options]="servicesRegionaux" optionLabel="libelle" optionValue="id"
+                  placeholder="CSUR" class="w-full"></p-select>
+              </div>
+            }
+
+            <!-- Message tant qu'aucun profil n'est choisi -->
+            @if (!afficherLieu && !afficherDirection && !afficherDivision) {
+              <div class="champ" style="grid-column: 1 / -1;">
+                <small style="color:#888;"><i class="pi pi-info-circle"></i> Choisissez d'abord un profil pour définir le rattachement.</small>
+              </div>
+            }
+
             <div class="champ">
               <label>Statut <span class="requis">*</span></label>
               <p-select formControlName="statut" [options]="statutsAgent" optionLabel="label" optionValue="value" placeholder="Sélectionnez" class="w-full"></p-select>
@@ -152,20 +306,19 @@
               <p-select formControlName="idCategorieSocioPro" [options]="categoriesSocioPro" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
             </div>
             <div class="champ">
-              <label>Supérieur hiérarchique</label>
-              <p-select formControlName="idSuperieur" [options]="agents" optionLabel="nom" optionValue="id" placeholder="Sélectionnez" class="w-full"></p-select>
+              <label>Supérieur hiérarchique <small>(pré-rempli, modifiable)</small></label>
+              <p-select formControlName="idSuperieur" [options]="agents" optionLabel="nom" optionValue="id" placeholder="Sélectionnez" [showClear]="true" class="w-full"></p-select>
             </div>
           </div>
-
-          <div class="section-titre"><i class="pi pi-phone"></i> Contacts</div>
+                    <div class="section-titre"><i class="pi pi-phone"></i> Contacts</div>
           <div class="form-grid">
             <div class="champ">
               <label>Tél. personnel</label>
               <input pInputText formControlName="telephone" placeholder="77 000 00 00" class="w-full" />
             </div>
             <div class="champ">
-              <label>N° poste/Fixe bureau</label>
-              <input pInputText formControlName="noPoste" placeholder="33 000 00 00" class="w-full" />
+              <label>Téléphone fixe (bureau)</label>
+              <input pInputText formControlName="numeroDePoste" placeholder="33 000 00 00" class="w-full" />
             </div>
             <div class="champ">
               <label>Email personnel</label>
@@ -173,7 +326,7 @@
             </div>
             <div class="champ">
               <label>Email professionnel <span class="requis">*</span> <small>(login)</small></label>
-              <input pInputText formControlName="emailProfessionnel" placeholder="email@swissumef.sn" class="w-full" />
+              <input pInputText formControlName="emailProfessionnel" placeholder="email@sencsu.sn" class="w-full" />
             </div>
           </div>
 
@@ -192,18 +345,8 @@
               <input pInputText formControlName="ville" placeholder="Ville" class="w-full" />
             </div>
           </div>
-
-          <div class="section-titre"><i class="pi pi-shield"></i> Compte & accès</div>
-          <div class="form-grid">
-            <div class="champ">
-              <label>Profil <span class="requis">*</span></label>
-              <p-select formControlName="idProfil" [options]="profils" optionLabel="libelle" optionValue="id" placeholder="Sélectionnez un profil" class="w-full"></p-select>
-            </div>
-          </div>
-
         </p-tabpanel>
 
-        <!-- ONGLET 2 : ENFANTS -->
         <p-tabpanel value="1">
           <div class="section-titre-or">
             <i class="pi pi-users"></i> Enfants
@@ -232,40 +375,35 @@
           </div>
 
           <div style="margin: 10px 0 20px;">
-            <p-button label="+ Ajouter un enfant" icon="pi pi-plus" styleClass="p-button-or" (onClick)="ajouterLigneEnfant()"></p-button>
+            <p-button label=" Ajouter un enfant" icon="pi pi-plus" styleClass="p-button-or" (onClick)="ajouterLigneEnfant()"></p-button>
           </div>
         </p-tabpanel>
 
-        <!-- ONGLET 3 : SOLDE (modification uniquement) -->
         @if (employeEnModification) {
-          <p-tabpanel value="2">
-
-            <div class="section-titre-or"><i class="pi pi-pencil"></i> Ajustement manuel (RH)</div>
+                    <p-tabpanel value="2">
+            <div class="section-titre-or"><i class="pi pi-wallet"></i> Solde de congés (lecture seule)</div>
             <p style="color:#888; font-size: 0.85rem; margin: 4px 0 16px;">
-              Modifiez ces valeurs pour corriger ou initialiser le solde de l'agent.
+              <i class="pi pi-info-circle"></i>
+              Pour modifier le solde, rendez-vous sur la page <strong>Régularisation</strong>.
             </p>
 
-            <div formGroupName="solde" class="form-grid">
-              <div class="champ">
-                <label>Congés acquis (jours)</label>
-                <p-inputnumber formControlName="nbCongesAcquis" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
-              </div>
-              <div class="champ">
-                <label>Reliquat (jours)</label>
-                <p-inputnumber formControlName="nbCongesReliquat" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
-              </div>
-              <div class="champ">
-                <label>Congés supplémentaires (jours)</label>
-                <p-inputnumber formControlName="nbCongesSupplementaire" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
-              </div>
-              <div class="champ">
-                <label>Jours sans solde (cumul)</label>
-                <p-inputnumber formControlName="nbJourSansSolde" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
-              </div>
-            </div>
-
-            <div class="section-titre"><i class="pi pi-lock"></i> Valeurs calculées (lecture seule)</div>
             <div class="form-grid solde-lecture">
+              <div class="champ-readonly">
+                <span class="label-ro">Congés acquis</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbCongesAcquis ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Reliquat</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbCongesReliquat ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Congés supplémentaires</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbCongesSupplementaire ?? 0 }}</span>
+              </div>
+              <div class="champ-readonly">
+                <span class="label-ro">Jours sans solde</span>
+                <span class="valeur-ro">{{ soldeLectureSeule.nbJourSansSolde ?? 0 }}</span>
+              </div>
               <div class="champ-readonly">
                 <span class="label-ro">Jours pris (déductibles)</span>
                 <span class="valeur-ro">{{ soldeLectureSeule.nbJourPrisDeductible ?? 0 }}</span>
@@ -283,7 +421,6 @@
                 <span class="valeur-ro">{{ soldeLectureSeule.dateDernierCalcul ? (soldeLectureSeule.dateDernierCalcul | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
               </div>
             </div>
-
           </p-tabpanel>
         }
 
@@ -301,4 +438,53 @@
     </div>
 
   </form>
+</p-dialog>
+<!-- ===== POPUP DE MAPPING DES COLONNES ===== -->
+<p-dialog
+  [(visible)]="mappingVisible"
+  [modal]="true"
+  [style]="{width: '90vw', maxWidth: '800px'}"
+  [draggable]="false"
+  header="Associer les colonnes du fichier"
+  (onHide)="fermerMapping()">
+
+  <div class="mapping-intro">
+    <p>Associez chaque champ du système à une colonne de votre fichier.
+       Les champs marqués <span class="requis">*</span> sont obligatoires.</p>
+  </div>
+
+  <!-- Avertissement si des champs obligatoires manquent -->
+  @if (champsObligatoiresManquants.length > 0) {
+    <div class="mapping-alerte">
+    <i class="pi pi-exclamation-triangle"></i>
+    Colonnes non associées : {{ champsObligatoiresManquants.join(', ') }}.
+    Associez toutes les colonnes pour pouvoir importer.
+  </div>
+  }
+
+  <div class="mapping-liste">
+    @for (champ of champsImport; track champ.cle) {
+      <div class="mapping-ligne">
+        <label class="mapping-label">
+          {{ champ.libelle }}
+          @if (champ.obligatoire) { <span class="requis">*</span> }
+        </label>
+        <p-select
+          [(ngModel)]="mapping[champ.cle]"
+          [options]="colonnesFichier"
+          placeholder="— aucune —"
+          [showClear]="true"
+          class="mapping-select"
+          appendTo="body">
+        </p-select>
+      </div>
+    }
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" [text]="true" (onClick)="fermerMapping()"></p-button>
+    <p-button label="Lancer l'import" icon="pi pi-upload"
+      [disabled]="!peutLancerImport"
+      (onClick)="lancerImportAvecMapping()"></p-button>
+  </ng-template>
 </p-dialog>

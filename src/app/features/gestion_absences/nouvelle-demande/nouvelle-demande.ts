@@ -48,6 +48,10 @@ export class NouvelleDemande implements OnInit {
   // false = formulaire visible ; true = récap dans la carte de droite
   modeRecap = false;
 
+  // Solde de l'agent sélectionné (pour la règle des congés échus)
+  soldeAgentChoisi: any = null;
+  chargementSolde = false;
+
   categories = [
     { label: 'Déductible', value: 'DEDUCTIBLE' },
     { label: 'Non déductible', value: 'NON_DEDUCTIBLE' },
@@ -103,6 +107,25 @@ export class NouvelleDemande implements OnInit {
     this.authService.getTypesConge().subscribe(d => { this.typesConge = d; this.cdr.detectChanges(); });
     this.authService.getJoursFeries().subscribe(d => { this.joursFeries = d; this.cdr.detectChanges(); });
 
+    // Quand on choisit un agent, on charge son solde (pour la règle des échus)
+    this.demandeForm.get('idAgent')!.valueChanges.subscribe((idAgent) => {
+      this.soldeAgentChoisi = null;
+      if (idAgent) {
+        this.chargementSolde = true;
+        this.authService.getSolde(idAgent).subscribe({
+          next: (s: any) => {
+            this.soldeAgentChoisi = s;
+            this.chargementSolde = false;
+            this.appliquerBlocageDates();
+            this.cdr.detectChanges();
+          },
+          error: () => { this.chargementSolde = false; this.cdr.detectChanges(); }
+        });
+      }
+      this.appliquerBlocageDates();
+      this.cdr.detectChanges();
+    });
+
     this.demandeForm.get('categorie')!.valueChanges.subscribe((cat) => {
       this.typesFiltres = this.typesConge.filter(t => t.categorie === cat);
       this.demandeForm.get('idTypeConge')!.reset();
@@ -124,6 +147,7 @@ export class NouvelleDemande implements OnInit {
       }
 
       this.calculerApercu();
+      this.appliquerBlocageDates();
       this.cdr.detectChanges();
     });
 
@@ -144,6 +168,31 @@ export class NouvelleDemande implements OnInit {
     this.demandeForm.get('dateFin')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentDebut')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentFin')!.valueChanges.subscribe(() => this.calculerApercu());
+  }
+
+  // Désactive les champs de date si l'agent n'a aucun congé échu (déductible),
+  // sinon les réactive.
+  appliquerBlocageDates() {
+    const dd = this.demandeForm.get('dateDebut')!;
+    const df = this.demandeForm.get('dateFin')!;
+    const md = this.demandeForm.get('momentDebut')!;
+    const mf = this.demandeForm.get('momentFin')!;
+
+    if (this.aucunEchus) {
+      // On vide et on désactive
+      dd.setValue(null, { emitEvent: false });
+      df.setValue(null, { emitEvent: false });
+      dd.disable({ emitEvent: false });
+      df.disable({ emitEvent: false });
+      md.disable({ emitEvent: false });
+      mf.disable({ emitEvent: false });
+      this.apercuJours = null;
+    } else {
+      dd.enable({ emitEvent: false });
+      df.enable({ emitEvent: false });
+      md.enable({ emitEvent: false });
+      mf.enable({ emitEvent: false });
+    }
   }
 
   majTypeEtApercu() {
@@ -222,6 +271,43 @@ export class NouvelleDemande implements OnInit {
     this.nomFichier = '';
   }
 
+  // ===== RÈGLE DES CONGÉS ÉCHUS =====
+
+  // Congés échus disponibles de l'agent choisi
+  get echusDisponibles(): number {
+    return this.soldeAgentChoisi ? (this.soldeAgentChoisi.nbCongesEchus ?? 0) : 0;
+  }
+
+  // La demande est-elle déductible ?
+  get estDeductible(): boolean {
+    return this.demandeForm.value.categorie === 'DEDUCTIBLE';
+  }
+
+  // Cas ABSOLU : déductible + zéro échu -> on bloque la saisie des dates
+  get aucunEchus(): boolean {
+    return this.estDeductible && this.soldeAgentChoisi != null && this.echusDisponibles <= 0;
+  }
+
+  // Blocage : congé déductible mais échus insuffisants
+  get echusInsuffisants(): boolean {
+    if (!this.estDeductible) return false;
+    if (!this.soldeAgentChoisi) return false;
+    if (this.echusDisponibles <= 0) return true;
+    if (this.apercuJours != null && this.apercuJours > this.echusDisponibles) return true;
+    return false;
+  }
+
+  // Message d'alerte à afficher
+  get messageEchus(): string {
+    if (this.echusDisponibles <= 0) {
+      return "Cet agent n'a aucun congé échu disponible : il ne peut pas prendre de congé déductible pour le moment.";
+    }
+    if (this.apercuJours != null && this.apercuJours > this.echusDisponibles) {
+      return `La durée demandée (${this.apercuJours} j) dépasse les congés échus disponibles (${this.echusDisponibles} j).`;
+    }
+    return '';
+  }
+
   // Libellés lisibles pour le récap
   get nomAgentChoisi(): string {
     const a = this.agents.find(x => x.id === this.demandeForm.value.idAgent);
@@ -245,6 +331,11 @@ export class NouvelleDemande implements OnInit {
     }
     if (this.erreurDates) {
       this.messageService.add({ severity: 'warn', summary: 'Dates invalides', detail: this.erreurDates, life: 4000 });
+      return;
+    }
+    // Règle des congés échus (déductible)
+    if (this.echusInsuffisants) {
+      this.messageService.add({ severity: 'warn', summary: 'Congés échus insuffisants', detail: this.messageEchus, life: 5000 });
       return;
     }
     if (this.typeSelectionne?.justificatifRequis && !this.fichierJustificatif) {
@@ -330,6 +421,7 @@ export class NouvelleDemande implements OnInit {
     this.typesFiltres = [];
     this.erreurDates = '';
     this.afficherChampType = false;
+    this.soldeAgentChoisi = null;
   }
 
   private formaterDate(date: any): string {

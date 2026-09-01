@@ -1,0 +1,162 @@
+<p-toast position="top-right"></p-toast>
+
+
+
+<!-- ===== BARRE DE FILTRAGE ===== -->
+<div class="filtre-card">
+  <div class="filtre-haut">
+    <div class="filtre-recherche">
+      <i class="pi pi-search"></i>
+      <input type="text" [(ngModel)]="recherche" placeholder="Nom, prénom, matricule…" />
+    </div>
+  </div>
+  <div class="filtre-bas">
+    <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="id"
+      placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+    <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="id"
+      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
+    <p-select [(ngModel)]="filtreStatut" [options]="statutsAgent" optionLabel="label" optionValue="value"
+      placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
+    <button class="btn-reinit" (click)="reinitialiserFiltres()">
+      <i class="pi pi-refresh"></i> Réinitialiser
+    </button>
+  </div>
+</div>
+
+
+<div class="page-header">
+ 
+  <span class="liste-compteur">Agents ({{ nombreAgents }})</span>
+
+  @if (droits.peutVoirRegularisation()) {
+    <div class="header-actions">
+      
+    </div>
+    <p-button
+      [label]="recalculGlobalEnCours ? 'Recalcul...' : 'Recalculer tous les soldes'"
+      [icon]="recalculGlobalEnCours ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
+      (onClick)="recalculerTout()"
+      [disabled]="recalculGlobalEnCours">
+    </p-button>
+  }
+</div>
+
+<!-- ===== TABLEAU ===== -->
+<div class="table-card">
+  <p-table
+    [value]="agentsFiltres"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 25, 50]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
+    emptyMessage="Aucun agent ne correspond aux filtres"
+    [tableStyle]="{'min-width': '75rem'}">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="matricule">Matricule <p-sortIcon field="matricule"></p-sortIcon></th>
+        <th pSortableColumn="nom">Nom & Prénom <p-sortIcon field="nom"></p-sortIcon></th>
+        <th pSortableColumn="libelleDirection">Direction <p-sortIcon field="libelleDirection"></p-sortIcon></th>
+        <th class="col-num">Acquis</th>
+        <th class="col-num">Reliquat</th>
+        <th class="col-num">Échus</th>
+        <th class="col-num">Pris</th>
+        @if (droits.peutVoirRegularisation()) {
+          <th style="width: 150px; text-align: center;">Actions</th>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-agent>
+      <tr>
+        <td>{{ agent.matricule }}</td>
+        <td><span class="agent-nom">{{ agent.prenom }} {{ agent.nom }}</span></td>
+        <td>{{ agent.libelleDirection || '—' }}</td>
+        <td class="col-num">{{ agent.nbCongesAcquis ?? 0 }}</td>
+        <td class="col-num"><strong>{{ agent.nbCongesReliquat ?? 0 }}</strong></td>
+        <td class="col-num">{{ agent.nbCongesEchus ?? 0 }}</td>
+        <td class="col-num">{{ agent.nbJourPrisDeductible ?? 0 }}</td>
+        @if (droits.peutVoirRegularisation()) {
+          <td>
+            <div class="actions">
+              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
+                pTooltip="Ajuster" tooltipPosition="top" styleClass="btn-ajuster"
+                (onClick)="ouvrirAjustement(agent)"></p-button>
+              <p-button icon="pi pi-refresh" [rounded]="true" [text]="true"
+                pTooltip="Recalculer" tooltipPosition="top" styleClass="btn-recalc"
+                (onClick)="recalculerAgent(agent)"></p-button>
+            </div>
+          </td>
+        }
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- ===== MODALE D'AJUSTEMENT ===== -->
+<p-dialog
+  [header]="agentEnAjustement ? ('Ajuster le solde — ' + agentEnAjustement.prenom + ' ' + agentEnAjustement.nom) : 'Ajuster le solde'"
+  [(visible)]="afficherModale"
+  [modal]="true"
+  [style]="{ width: '560px' }"
+  [draggable]="false"
+  (onHide)="fermerModale()">
+
+  @if (agentEnAjustement) {
+    <div class="ajust-contenu">
+ 
+      <p class="ajust-info">
+        <i class="pi pi-info-circle"></i>
+        Les congés acquis, le reliquat et les échus sont calculés automatiquement à partir de la date de prise de service. Vous pouvez ajuster les jours pris (qui recalculeront le reliquat) et les jours sans solde (suivi informatif).
+      </p>
+ 
+      <div class="section-titre"><i class="pi pi-pencil"></i> Valeurs modifiables</div>
+      <div class="ajust-grid">
+        <div class="champ">
+          <label>Jours pris (déductibles)</label>
+          <p-inputnumber [(ngModel)]="ajustement.nbJourPrisDeductible" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+        </div>
+        <div class="champ">
+          <label>Jours sans solde <small>(suivi, sans impact)</small></label>
+          <p-inputnumber [(ngModel)]="ajustement.nbJourSansSolde" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+        </div>
+      </div>
+ 
+      <div class="section-titre"><i class="pi pi-lock"></i> Valeurs calculées (lecture seule)</div>
+      <div class="ajust-lecture">
+        <div class="ro-item">
+          <span class="ro-label">Congés acquis</span>
+          <span class="ro-val">{{ agentEnAjustement.nbCongesAcquis ?? 0 }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Reliquat</span>
+          <span class="ro-val">{{ agentEnAjustement.nbCongesReliquat ?? 0 }}</span>
+        </div>
+         <div class="ro-item">
+          <span class="ro-label">Congés supplémentaires</span>
+          <span class="ro-val">{{ agentEnAjustement.nbCongesSupplementaire ?? 0 }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Échus</span>
+          <span class="ro-val">{{ agentEnAjustement.nbCongesEchus ?? 0 }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Dernier calcul</span>
+          <span class="ro-val">{{ agentEnAjustement.dateDernierCalcul ? (agentEnAjustement.dateDernierCalcul | date:'dd/MM/yy HH:mm') : '—' }}</span>
+        </div>
+      </div>
+ 
+      <div class="ajust-footer">
+        <p-button label="Annuler" [outlined]="true" (onClick)="fermerModale()"></p-button>
+        <p-button
+          [label]="enregistrement ? 'Enregistrement...' : 'Enregistrer'"
+          [icon]="enregistrement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          (onClick)="enregistrerAjustement()"
+          [disabled]="enregistrement">
+        </p-button>
+      </div>
+ 
+    </div>
+  }
+</p-dialog>

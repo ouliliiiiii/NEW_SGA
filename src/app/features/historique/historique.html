@@ -1,0 +1,240 @@
+
+
+
+<!-- ===== BARRE DE FILTRAGE ===== -->
+<div class="filtre-card">
+  <div class="filtre-haut">
+    <div class="filtre-recherche">
+      <i class="pi pi-search"></i>
+      <input type="text" [(ngModel)]="recherche" placeholder="Nom, prénom, matricule…" />
+    </div>
+  </div>
+
+  <div class="filtre-bas">
+    <p-select [(ngModel)]="filtreStatut" [options]="statutsFiltre" optionLabel="label" optionValue="value"
+      placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
+
+    @if (directionsDispo.length > 0) {
+      <p-select [(ngModel)]="filtreDirection" [options]="directionsDispo"
+        placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+    }
+        <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
+      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
+    <p-select [(ngModel)]="filtreSexe" [options]="sexes" optionLabel="label" optionValue="value"
+      placeholder="Sexe" [showClear]="true" styleClass="filtre-select"></p-select>
+
+    <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
+      placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select"></p-select>
+
+    <div class="filtre-date">
+      <label>Du</label>
+      <input type="date" [(ngModel)]="dateDebutFiltre" />
+    </div>
+    <div class="filtre-date">
+      <label>Au</label>
+      <input type="date" [(ngModel)]="dateFinFiltre" />
+    </div>
+
+    <button class="btn-reinit" (click)="reinitialiserFiltres()">
+      <i class="pi pi-refresh"></i> Réinitialiser
+    </button>
+  </div>
+</div>
+
+<!-- En-tête liste + compteur + export -->
+<div class="liste-header">
+  <span class="liste-compteur">{{ demandes.length }} demande(s)</span>
+  <p-button label="Export Excel" icon="pi pi-file-excel" severity="success"
+            (onClick)="exporter()"></p-button>
+</div>
+
+<!-- ===== TABLEAU ===== -->
+<div class="table-card">
+  <p-table
+    [value]="demandesFiltrees"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 25, 50]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} demandes"
+    emptyMessage="Aucune demande ne correspond aux filtres"
+    [tableStyle]="{'min-width': '70rem'}">
+
+   <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="nomAgent">Agent <p-sortIcon field="nomAgent"></p-sortIcon></th>
+        <th pSortableColumn="nomDemandeur">Demandeur <p-sortIcon field="nomDemandeur"></p-sortIcon></th>
+        <th pSortableColumn="directionAgent">Direction <p-sortIcon field="directionAgent"></p-sortIcon></th>
+        <th>Période</th>
+        <th pSortableColumn="nombreJours">Durée <p-sortIcon field="nombreJours"></p-sortIcon></th>
+        <th pSortableColumn="statut">Statut <p-sortIcon field="statut"></p-sortIcon></th>
+        <th>Étape actuelle</th>
+        @if (droits.estAdmin()) {
+          <th style="width: 130px; text-align: center;">Actions</th>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-d>
+      <tr>
+        <td>
+          <div class="cell-agent">
+            <div class="avatar">{{ initiales(d) }}</div>
+            <div>
+              <div class="cell-nom">{{ d.prenomAgent }} {{ d.nomAgent }}</div>
+              <div class="cell-matricule">{{ d.matriculeAgent }}</div>
+            </div>
+          </div>
+        </td>
+        <td>{{ d.nomDemandeur || '—' }}</td>
+        <td>{{ d.directionAgent || '—' }}</td>
+        <td>{{ d.dateDebut | date:'dd/MM/yy' }} → {{ d.dateFin | date:'dd/MM/yy' }}</td>
+        <td>{{ d.nombreJours }} j</td>
+        <td>
+          <span class="badge-statut" [ngClass]="classeStatut(d.statut)">{{ libelleStatut(d.statut) }}</span>
+        </td>
+        <td class="cell-etape">{{ etapeActuelle(d) }}</td>
+        @if (droits.estAdmin()) {
+          <td style="text-align: center;">
+            <p-button icon="pi pi-eye" [rounded]="true" [text]="true"
+              pTooltip="Consulter" tooltipPosition="top" styleClass="btn-consulter"
+              (onClick)="ouvrirDetail(d)"></p-button>
+          </td>
+        }
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- ================= MODALE DÉTAIL ================= -->
+<p-dialog
+  [(visible)]="detailVisible"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+  header="Détail de la demande"
+  (onHide)="fermerDetail()">
+
+  @if (demandeDetail) {
+    <div class="detail-contenu">
+
+      <!-- Agent -->
+      <div class="detail-agent">
+        <div class="avatar-lg">{{ initiales(demandeDetail) }}</div>
+        <div>
+          <div class="detail-agent-nom">{{ demandeDetail.prenomAgent }} {{ demandeDetail.nomAgent }}</div>
+          <div class="detail-agent-fonction">{{ demandeDetail.matriculeAgent }}</div>
+        </div>
+        <span class="badge-statut" [ngClass]="classeStatut(demandeDetail.statut)">
+          {{ libelleStatut(demandeDetail.statut) }}
+        </span>
+      </div>
+
+      <!-- Informations -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Informations</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Catégorie</span>
+            <span class="detail-value">{{ libelleCategorie(demandeDetail.categorieTypeConge) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Type de congé</span>
+            <span class="detail-value">{{ demandeDetail.libelleTypeConge || '—' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Durée</span>
+            <span class="detail-value">{{ demandeDetail.nombreJours }} jour(s)</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date de début</span>
+            <span class="detail-value">{{ demandeDetail.dateDebut | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date de fin</span>
+            <span class="detail-value">{{ demandeDetail.dateFin | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Demandé le</span>
+            <span class="detail-value">{{ demandeDetail.dateCreation | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+        </div>
+        @if (demandeDetail.motif) {
+          <div class="detail-motif">
+            <span class="detail-label">Motif</span>
+            <p>{{ demandeDetail.motif }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- Solde -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Solde de l'agent</div>
+        @if (chargementSolde) {
+          <div class="solde-chargement">Chargement du solde…</div>
+        } @else if (soldeAgent) {
+          <div class="solde-grid">
+            <div class="solde-carte solde-principal">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesReliquat ?? 0 }}</span>
+              <span class="solde-libelle">Reliquat</span>
+            </div>
+            <div class="solde-carte">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesAcquis ?? 0 }}</span>
+              <span class="solde-libelle">Acquis</span>
+            </div>
+            <div class="solde-carte">
+              <span class="solde-nombre">{{ soldeAgent.nbCongesEchus ?? 0 }}</span>
+              <span class="solde-libelle">Échus</span>
+            </div>
+          </div>
+        } @else {
+          <div class="solde-chargement">Solde indisponible.</div>
+        }
+      </div>
+
+      <!-- Processus de validation (circuit) -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Processus de validation</div>
+        @if (chargementEtapes) {
+          <div class="solde-chargement">Chargement du circuit…</div>
+        } @else if (etapesCircuit.length > 0) {
+          <div class="circuit">
+            @for (e of etapesCircuit; track e.id) {
+              <div class="circuit-etape"
+                   [class.etape-validee]="e.statut === 'VALIDEE'"
+                   [class.etape-refusee]="e.statut === 'REFUSEE'"
+                   [class.etape-attente]="e.statut === 'EN_ATTENTE'">
+                <div class="circuit-marqueur">
+                  @if (e.statut === 'VALIDEE') { <i class="pi pi-check"></i> }
+                  @else if (e.statut === 'REFUSEE') { <i class="pi pi-times"></i> }
+                  @else { <span class="circuit-num">{{ e.ordre }}</span> }
+                </div>
+                <div class="circuit-contenu">
+                  <div class="circuit-ligne1">
+                    <span class="circuit-libelle">{{ e.libelle }}</span>
+                    <span class="circuit-statut">
+                      {{ e.statut === 'VALIDEE' ? 'Validée' :
+                         e.statut === 'REFUSEE' ? 'Refusée' : 'En attente' }}
+                    </span>
+                  </div>
+                  @if (e.nomValidateur) {
+                    <div class="circuit-validateur">
+                      Par {{ e.nomValidateur }}
+                      @if (e.dateAction) { • {{ e.dateAction | date:'dd/MM/yy à HH:mm' }} }
+                    </div>
+                  }
+                  @if (e.commentaire) {
+                    <div class="circuit-commentaire">« {{ e.commentaire }} »</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="solde-chargement">Aucune étape.</div>
+        }
+      </div>
+
+    </div>
+  }
+</p-dialog>

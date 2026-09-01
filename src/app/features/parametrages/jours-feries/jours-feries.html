@@ -1,21 +1,19 @@
-
+<p-toast position="top-right"></p-toast>
 
 <div class="tabs-card">
 
   <div class="tabs-buttons">
     <button [class.active]="ongletActif === 'calendrier'" (click)="changerOnglet('calendrier')">📅 Calendrier</button>
     <button [class.active]="ongletActif === 'liste'" (click)="changerOnglet('liste')">📋 Liste</button>
+
+    @if (droits.peutGererParametrages()) {
+      <button class="btn-ajout-entete" (click)="ouvrirAjout()">➕ Ajouter un jour férié</button>
+    }
   </div>
 
   <div class="tabs-content">
 
     @if (ongletActif === 'calendrier') {
-    <!--   <div class="annee-nav"> 
-        <button class="btn-nav" (click)="changerAnnee(-1)">◀</button>
-        <span class="annee-label">{{ anneeActuelle }}</span>
-        <button class="btn-nav" (click)="changerAnnee(1)">▶</button>
-      </div>-->
-
       <div class="calendar-wrap">
         <p-datepicker
           [(ngModel)]="dateSelectionnee"
@@ -40,23 +38,40 @@
 
         <div class="liste-card">
           <h3>📌 Jours fixes — {{ anneeActuelle }}</h3>
-          @for (jf of joursFeriesFixes; track jf.nom) {
+          @if (joursFeriesFixes.length === 0) {
+            <p class="vide">Aucun jour fixe.</p>
+          }
+          @for (jf of joursFeriesFixes; track jf.id) {
             <div class="ferie-item">
-              <span>{{ jf.nom }}</span>
-              <span class="date-badge">{{ getDateFerie(jf.jour, jf.mois) | date: 'dd/MM/yyyy' }}</span>
+              <span class="ferie-nom">{{ jf.nom }}</span>
+              <div class="ferie-droite">
+                <span class="date-badge">{{ getDateFerie(jf.jour, jf.mois) | date: 'dd/MM/yyyy' }}</span>
+                @if (droits.peutGererParametrages()) {
+                  <button class="btn-icone btn-modif" (click)="ouvrirModification(jf)" title="Modifier">✏️</button>
+                  <button class="btn-icone btn-arch" (click)="archiver(jf)" title="Archiver">🗑️</button>
+                }
+              </div>
             </div>
           }
         </div>
 
         <div class="liste-card">
           <h3>🌙 Jours mobiles</h3>
-          @for (jf of joursFeriesMobiles; track jf.nom) {
+          @if (joursFeriesMobiles.length === 0) {
+            <p class="vide">Aucun jour mobile.</p>
+          }
+          @for (jf of joursFeriesMobiles; track jf.id) {
             <div class="ferie-item">
-              <span>{{ jf.nom }}</span>
-              <span class="date-badge">{{ jf.date | date: 'dd/MM/yyyy' }}</span>
+              <span class="ferie-nom">{{ jf.nom }}</span>
+              <div class="ferie-droite">
+                <span class="date-badge">{{ jf.date | date: 'dd/MM/yyyy' }}</span>
+                @if (droits.peutGererParametrages()) {
+                  <button class="btn-icone btn-modif" (click)="ouvrirModification(jf)" title="Modifier">✏️</button>
+                  <button class="btn-icone btn-arch" (click)="archiver(jf)" title="Archiver">🗑️</button>
+                }
+              </div>
             </div>
           }
-          <button class="btn-add">➕ Ajouter un jour mobile</button>
         </div>
 
       </div>
@@ -64,3 +79,54 @@
 
   </div>
 </div>
+
+<!-- ================= MODALE AJOUT / MODIFICATION (admin) ================= -->
+<p-dialog
+  [(visible)]="modaleVisible"
+  [modal]="true"
+  [style]="{ width: '460px' }"
+  [draggable]="false"
+  [header]="enModification ? 'Modifier un jour férié' : 'Ajouter un jour férié'"
+  (onHide)="fermerModale()">
+
+  <div class="form-jf">
+    <div class="champ-jf">
+      <label>Nom <span class="requis">*</span></label>
+      <input type="text" [(ngModel)]="jourEnCours.nom" placeholder="Ex : Fête de l'Indépendance" />
+    </div>
+
+    <div class="champ-jf">
+      <label>Type <span class="requis">*</span></label>
+      <p-select [(ngModel)]="jourEnCours.type" [options]="typesJour" optionLabel="label" optionValue="value"
+        placeholder="Choisir le type" styleClass="w-full"></p-select>
+    </div>
+
+    @if (jourEnCours.type === 'FIXE') {
+      <div class="champ-double">
+        <div class="champ-jf">
+          <label>Jour <span class="requis">*</span></label>
+          <input type="number" [(ngModel)]="jourEnCours.jour" min="1" max="31" placeholder="1-31" />
+        </div>
+        <div class="champ-jf">
+          <label>Mois <span class="requis">*</span></label>
+          <input type="number" [(ngModel)]="jourEnCours.mois" min="1" max="12" placeholder="1-12" />
+        </div>
+      </div>
+      <p class="aide-jf">Un jour fixe se répète chaque année à la même date.</p>
+    }
+
+    @if (jourEnCours.type === 'MOBILE') {
+      <div class="champ-jf">
+        <label>Date <span class="requis">*</span></label>
+        <p-datepicker [(ngModel)]="jourEnCours.date" dateFormat="dd/mm/yy" [showIcon]="true"
+          placeholder="JJ/MM/AAAA" styleClass="w-full"></p-datepicker>
+      </div>
+      <p class="aide-jf">Un jour mobile change de date chaque année (Tabaski, Korité…). À saisir année par année.</p>
+    }
+  </div>
+
+  <div class="form-jf-footer">
+    <p-button label="Annuler" [outlined]="true" (onClick)="fermerModale()"></p-button>
+    <p-button [label]="enModification ? 'Enregistrer' : 'Ajouter'" icon="pi pi-check" (onClick)="enregistrer()"></p-button>
+  </div>
+</p-dialog>

@@ -1,0 +1,181 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="md-wrap">
+
+  
+
+  <!-- Onglets de filtre -->
+  <nav class="md-filtres">
+    <button class="md-filtre" [class.actif]="filtre === 'TOUTES'" (click)="filtre = 'TOUTES'">
+      Toutes <span class="pastille">{{ compte('TOUTES') }}</span>
+    </button>
+    <button class="md-filtre" [class.actif]="filtre === 'EN_COURS'" (click)="filtre = 'EN_COURS'">
+      En cours <span class="pastille">{{ compte('EN_COURS') }}</span>
+    </button>
+    <button class="md-filtre" [class.actif]="filtre === 'VALIDEE'" (click)="filtre = 'VALIDEE'">
+      Acceptées <span class="pastille">{{ compte('VALIDEE') }}</span>
+    </button>
+    <button class="md-filtre" [class.actif]="filtre === 'REFUSEE'" (click)="filtre = 'REFUSEE'">
+      Refusées <span class="pastille">{{ compte('REFUSEE') }}</span>
+    </button>
+  </nav>
+
+  <!-- Contenu -->
+  @if (chargement) {
+    <div class="md-etat">Chargement de vos demandes…</div>
+  } @else if (demandesFiltrees.length === 0) {
+    <div class="md-vide">
+      <i class="pi pi-calendar-plus"></i>
+      <p>Aucune demande dans cette catégorie.</p>
+    </div>
+  } @else {
+    <div class="md-liste">
+      @for (d of demandesFiltrees; track d.id) {
+        <article class="md-carte" [class]="'bord-' + classeStatut(d.statut)">
+
+          <!-- Vignette date de début -->
+          <div class="md-date">
+            <span class="md-date-jour">{{ jour(d.dateDebut) }}</span>
+            <span class="md-date-mois">{{ moisCourt(d.dateDebut) }}</span>
+          </div>
+
+          <!-- Corps -->
+          <div class="md-corps">
+            <div class="md-corps-haut">
+              <span class="md-type">{{ libelleCategorie(d.categorieTypeConge) }}</span>
+              <span class="badge-statut" [class]="classeStatut(d.statut)">{{ libelleStatut(d.statut) }}</span>
+            </div>
+            <div class="md-meta">
+              <span><i class="pi pi-calendar"></i> {{ d.dateDebut | date:'dd MMM' }} → {{ d.dateFin | date:'dd MMM yyyy' }}</span>
+              <span><i class="pi pi-clock"></i> {{ d.nombreJours }} jour(s)</span>
+               @if (d.nomDemandeur) {
+    <span><i class="pi pi-user"></i> Demandé par {{ d.nomDemandeur }}</span>
+  }
+             
+            </div>
+          </div>
+
+          <!-- Action -->
+          <div class="md-action">
+            <button class="btn-consulter" (click)="consulter(d)">
+              <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+
+        </article>
+      }
+    </div>
+  }
+</div>
+
+<!-- ================= MODALE DÉTAIL ================= -->
+<p-dialog
+  [(visible)]="detailVisible"
+  [modal]="true"
+  [style]="{ width: '580px' }"
+  [draggable]="false"
+  [showHeader]="false"
+  (onHide)="fermerDetail()">
+
+  @if (demandeDetail) {
+    <div class="dt">
+
+      <!-- Bandeau coloré selon statut -->
+      <div class="dt-banner" [class]="classeStatut(demandeDetail.statut)">
+        <button class="dt-close" (click)="fermerDetail()"><i class="pi pi-times"></i></button>
+        <span class="dt-banner-statut">{{ libelleStatut(demandeDetail.statut) }}</span>
+        <h2>{{ libelleCategorie(demandeDetail.categorieTypeConge) }}</h2>
+        <p>{{ demandeDetail.dateDebut | date:'dd MMMM yyyy' }} → {{ demandeDetail.dateFin | date:'dd MMMM yyyy' }}</p>
+      </div>
+
+      <div class="dt-body">
+
+        <!-- Chiffres clés -->
+        <div class="dt-stats">
+          <div class="dt-stat">
+            <span class="dt-stat-num">{{ demandeDetail.nombreJours }}</span>
+            <span class="dt-stat-lib">jour(s)</span>
+          </div>
+          @if (demandeDetail.categorieTypeConge === 'NON_DEDUCTIBLE' && demandeDetail.libelleTypeConge) {
+            <div class="dt-stat">
+              <span class="dt-stat-num">{{ demandeDetail.libelleTypeConge }}</span>
+              <span class="dt-stat-lib">type</span>
+            </div>
+          }
+          <div class="dt-stat">
+            <span class="dt-stat-num">{{ demandeDetail.dateCreation | date:'dd/MM/yy' }}</span>
+            <span class="dt-stat-lib">demandé le</span>
+          </div>
+        </div>
+
+        <!-- Motif -->
+        <div class="dt-motif">
+          <span class="dt-motif-label">Motif</span>
+          <p>{{ demandeDetail.motif || 'Aucun motif renseigné.' }}</p>
+        </div>
+        @if (demandeDetail.nomDemandeur) {
+  <div class="dt-motif">
+    <span class="dt-motif-label">Demande effectuée par</span>
+    <p><i class="pi pi-user" style="margin-right:6px;"></i>{{ demandeDetail.nomDemandeur }}</p>
+  </div>
+}
+
+        <!-- Justificatif : prêt à accueillir le fichier (backend à venir) -->
+        <div class="dt-justif">
+          <span class="dt-motif-label">Justificatif</span>
+          @if (demandeDetail.justificatif) {
+            <a class="dt-justif-lien" [href]="demandeDetail.justificatif" target="_blank">
+              <i class="pi pi-file"></i>
+              <span>{{ demandeDetail.nomJustificatif || 'Voir le justificatif' }}</span>
+              <i class="pi pi-download"></i>
+            </a>
+          } @else {
+            <p class="dt-justif-vide"><i class="pi pi-paperclip"></i> Aucun justificatif attaché.</p>
+          }
+        </div>
+
+        <!-- Suivi de validation -->
+        <div class="dt-section">
+          <span class="dt-section-titre">Suivi de la validation</span>
+          @if (chargementEtapes) {
+            <div class="dt-load">Chargement…</div>
+          } @else if (etapesCircuit.length > 0) {
+            <div class="circuit">
+              @for (e of etapesCircuit; track e.id) {
+                <div class="circuit-etape"
+                     [class.etape-validee]="e.statut === 'VALIDEE'"
+                     [class.etape-refusee]="e.statut === 'REFUSEE'"
+                     [class.etape-attente]="e.statut === 'EN_ATTENTE'">
+                  <div class="circuit-marqueur">
+                    @if (e.statut === 'VALIDEE') { <i class="pi pi-check"></i> }
+                    @else if (e.statut === 'REFUSEE') { <i class="pi pi-times"></i> }
+                    @else { <span class="circuit-num">{{ e.ordre }}</span> }
+                  </div>
+                  <div class="circuit-contenu">
+                    <div class="circuit-ligne1">
+                      <span class="circuit-libelle">{{ e.libelle }}</span>
+                      <span class="circuit-statut">
+                        {{ e.statut === 'VALIDEE' ? 'Validée' : e.statut === 'REFUSEE' ? 'Refusée' : 'En attente' }}
+                      </span>
+                    </div>
+                    @if (e.nomValidateur) {
+                      <div class="circuit-validateur">
+                        Par {{ e.nomValidateur }}@if (e.dateAction) { • {{ e.dateAction | date:'dd/MM/yy à HH:mm' }} }
+                      </div>
+                    }
+                    @if (e.commentaire) {
+                      <div class="circuit-commentaire">« {{ e.commentaire }} »</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="dt-load">Aucune étape de validation.</div>
+          }
+        </div>
+
+      </div>
+    </div>
+  }
+</p-dialog>

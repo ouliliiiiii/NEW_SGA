@@ -13,14 +13,12 @@ export class Sidebar {
   menuAbsencesOuvert = false;
   menuParametragesOuvert = false;
 
-  // Utilisateur connecté (lu depuis le localStorage)
   utilisateur: any;
 
   constructor(public droits: Droits, private authService: Auth) {
     this.utilisateur = this.authService.getUtilisateurConnecte();
   }
 
-  // Initiales pour l'avatar (ex. "Modou Barro" -> "MB")
   get initiales(): string {
     if (!this.utilisateur) return '';
     const p = this.utilisateur.prenom ? this.utilisateur.prenom.charAt(0) : '';
@@ -28,15 +26,49 @@ export class Sidebar {
     return (p + n).toUpperCase();
   }
 
-  // Nom complet affiché
   get nomComplet(): string {
     if (!this.utilisateur) return '';
     return `${this.utilisateur.prenom || ''} ${this.utilisateur.nom || ''}`.trim();
   }
 
-  // Libellé du profil (ex. "Administrateur", "Directeur")
+  // Libellé du profil, enrichi du nom de la division pour un chef de division
+  // Libellé du profil, enrichi du nom de la structure de rattachement
   get libelleProfil(): string {
-    return this.utilisateur && this.utilisateur.libelleProfil ? this.utilisateur.libelleProfil : '';
+    if (!this.utilisateur) return '';
+    const profil = this.utilisateur.libelleProfil || '';
+    const code = (this.utilisateur.codeProfil || '').toUpperCase();
+
+    // Profils du sommet : pas de rattachement à préciser
+    if (['ADMIN', 'DG', 'SG'].includes(code)) {
+      return profil;
+    }
+
+    // DAF = directeur de la DAFCH → préciser sa direction
+    if (code === 'DAF' && this.utilisateur.libelleDirection) {
+      return `${profil} — ${this.utilisateur.libelleDirection}`;
+    }
+
+    // Directeur / coordonnateur de cellule → préciser la direction ou cellule
+    if (code === 'DIRECTEUR' && this.utilisateur.libelleDirection) {
+      return `${profil} — ${this.utilisateur.libelleDirection}`;
+    }
+
+    // Chef de division / CSR → préciser la division ou l'antenne
+    if (['CHEF_DIVISION', 'CSR'].includes(code) && this.utilisateur.libelleUnite) {
+      return `${profil} — ${this.utilisateur.libelleUnite}`;
+    }
+
+    // Chef de bureau / agent simple → sa division si présente, sinon sa direction
+    if (code === 'CHEF_BUREAU') {
+      if (this.utilisateur.libelleUnite) {
+        return `${profil} — ${this.utilisateur.libelleUnite}`;
+      }
+      if (this.utilisateur.libelleDirection) {
+        return `${profil} — ${this.utilisateur.libelleDirection}`;
+      }
+    }
+
+    return profil;
   }
 
   toggleAbsences() {

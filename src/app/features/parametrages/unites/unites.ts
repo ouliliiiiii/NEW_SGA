@@ -9,13 +9,14 @@ import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-unites',
   standalone: true,
   imports: [
     CommonModule, FormsModule, ButtonModule, ToastModule,
-    DialogModule, SelectModule, InputTextModule
+    DialogModule, SelectModule, InputTextModule,TableModule
   ],
   providers: [MessageService],
   templateUrl: './unites.html',
@@ -85,9 +86,11 @@ export class Unites implements OnInit {
     return u.libelleLieuTravail || '—';
   }
 
-  libelleType(u: any): string {
-    return u.type === 'DIVISION' ? 'Division' : 'Service régional';
-  }
+ libelleType(u: any): string {
+  if (u.type === 'SERVICE_REGIONAL') return 'CSUR';
+  if (u.type === 'DIVISION') return 'Division';
+  return u.type;
+}
 
   // === MODALE ===
   ouvrirCreation() {

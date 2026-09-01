@@ -1,0 +1,95 @@
+
+<!-- ===== CARTES DE SYNTHÈSE ===== -->
+<div class="cartes-synthese">
+  <div class="carte carte-total">
+    <div class="carte-icone"><i class="pi pi-inbox"></i></div>
+    <div><div class="carte-nombre">{{ total }}</div><div class="carte-libelle">Total demandes</div></div>
+  </div>
+  <div class="carte carte-encours">
+    <div class="carte-icone"><i class="pi pi-hourglass"></i></div>
+    <div><div class="carte-nombre">{{ nbEnCours }}</div><div class="carte-libelle">En cours</div></div>
+  </div>
+  <div class="carte carte-validees">
+    <div class="carte-icone"><i class="pi pi-check-circle"></i></div>
+    <div><div class="carte-nombre">{{ nbValidees }}</div><div class="carte-libelle">Validées</div></div>
+  </div>
+  <div class="carte carte-refusees">
+    <div class="carte-icone"><i class="pi pi-times-circle"></i></div>
+    <div><div class="carte-nombre">{{ nbRefusees }}</div><div class="carte-libelle">Refusées</div></div>
+  </div>
+</div>
+
+<!-- ===== BARRE DE FILTRAGE ===== -->
+<div class="filtre-card">
+    <div class="filtre-haut">
+      <div class="filtre-recherche">
+        <i class="pi pi-search"></i>
+        <input type="text" [(ngModel)]="recherche" (ngModelChange)="appliquerFiltres()"
+              placeholder="Nom, prénom, matricule…" />
+       </div>
+    </div>
+  <div class="filtre-bas mt-2">
+    <p-select [(ngModel)]="filtreSexe" [options]="sexes" optionLabel="label" optionValue="value"
+      placeholder="Sexe" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="libelle"
+      placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
+      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <p-select [(ngModel)]="filtreType" [options]="typesConge" optionLabel="libelle" optionValue="libelle"
+      placeholder="Type de congé" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <p-select [(ngModel)]="filtreStatut" [options]="statutsFiltre" optionLabel="label" optionValue="value"
+      placeholder="Statut" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
+      placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+
+    <div class="filtre-date">
+      <label>Du</label>
+      <input type="date" [(ngModel)]="dateDebutFiltre" (change)="appliquerFiltres()" />
+    </div>
+    <div class="filtre-date">
+      <label>Au</label>
+      <input type="date" [(ngModel)]="dateFinFiltre" (change)="appliquerFiltres()" />
+    </div>
+
+    <button class="btn-reinit" (click)="reinitialiserFiltres()">
+      <i class="pi pi-refresh"></i> Réinitialiser
+    </button>
+  </div>
+</div>
+<div class="liste-header">
+  @if (droits.peutGererEmployes()) {
+    <div class="filtre-actions"><p-button label="Exporter Excel" ... (onClick)="exporter()"></p-button></div>   
+  }
+</div>
+<!-- ===== GRAPHIQUES ===== -->
+@if (chargement) {
+  <div class="etat-vide">Chargement des données…</div>
+} @else if (demandesFiltrees.length === 0) {
+  <div class="etat-vide">
+    <i class="pi pi-chart-bar"></i>
+    <p>Aucune donnée ne correspond aux filtres sélectionnés.</p>
+  </div>
+} @else {
+  <div class="graphiques-grille">
+    <div class="graph-card">
+      <div class="graph-zone"><p-chart type="doughnut" [data]="chartStatut" [options]="optionsDonut"></p-chart></div>
+    </div>
+
+    <div class="graph-card">
+      <div class="graph-zone"><p-chart type="bar" [data]="chartType" [options]="optionsBarres"></p-chart></div>
+    </div>
+
+    <div class="graph-card graph-large">
+      <div class="graph-zone"><p-chart type="line" [data]="chartMensuel" [options]="optionsCourbe"></p-chart></div>
+    </div>
+
+    <div class="graph-card">
+      <div class="graph-zone"><p-chart type="bar" [data]="chartSexe" [options]="optionsBarresHorizontales"></p-chart></div>
+    </div>
+  </div>
+}

@@ -1,32 +1,28 @@
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  h2 { font-size: 22px; font-weight: 700; color: #16241f; margin: 0 0 4px; }
+  p { color: #7a837e; font-size: 14px; margin: 0; }
+}
 
-  h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin: 0 0 4px;
-  }
-
-  p {
-    font-size: 13px;
-    color: #888;
-    margin: 0;
-  }
+.etat-chargement {
+  padding: 40px;
+  text-align: center;
+  color: #8a938f;
 }
 
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
 }
 
 .categorie-card {
   background: #fff;
+  border: 1px solid #edf0ef;
   border-radius: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  padding: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
 }
 
 .cat-header {
@@ -35,30 +31,35 @@
   justify-content: space-between;
   margin-bottom: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f3f1;
 
   h3 {
-    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
     font-weight: 700;
     color: #1B4D3E;
     margin: 0;
+    i { font-size: 16px; color: #D4A017; }
   }
 }
 
 .btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: #1B4D3E;
   color: #fff;
   border: none;
-  padding: 6px 12px;
   border-radius: 8px;
-  font-size: 11px;
+  padding: 7px 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
-
-  &:hover {
-    background: #153D31;
-  }
+  transition: background 0.15s;
+  i { font-size: 12px; }
+  &:hover { background: #143a2f; }
 }
 
 .types-list {
@@ -71,12 +72,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  font-size: 12px;
-  color: #333;
-  font-weight: 600;
+  background: #f7f9f8;
+  border: 1px solid #eef2f0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  transition: all 0.15s;
+  &:hover { background: #f0f4f2; border-color: #e0e8e4; }
+
+  span { font-size: 14px; color: #2c3733; font-weight: 500; }
 }
 
 .type-actions {
@@ -86,56 +89,84 @@
 }
 
 .duree-badge {
-  background: #FAEEDA;
-  color: #854F0B;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 10px;
+  background: #FDF4E0;
+  color: #a06f0a;
+  font-size: 12px;
   font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 20px;
+  margin-right: 4px;
 }
 
 .btn-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  background: transparent;
   border: none;
-  background: #fff;
   cursor: pointer;
-  font-size: 12px;
-  display: flex;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  &:hover {
-    background: #eee;
-  }
-
-  &.delete:hover {
-    background: #FAECE7;
-  }
+  color: #6b746f;
+  transition: all 0.15s;
+  i { font-size: 14px; }
+  &:hover { background: #e8ede9; color: #1B4D3E; }
+  &.delete:hover { background: #fdecea; color: #c0392b; }
 }
 
-
-.page-header {
-  background: linear-gradient(135deg, #1B4D3E, #2D7A5E);
-  border-radius: 14px;
-  padding: 20px 26px;
-  align-items: center;
-  gap: 18px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(27, 77, 62, 0.25);
-  
-}
-.page-header h2 {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-  color: #fff;
-}
-.page-header p {
+.liste-vide {
+  color: #a7b0ab;
   font-size: 13px;
-  font-weight: 700;
-  margin-top: 4px;
-  color: #ffffff5d;
+  padding: 10px 4px;
+  font-style: italic;
 }
+/* ===== À AJOUTER à types-conges.scss (styles de la modale + inactif) ===== */
+
+.form-grid-tc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 10px;
+}
+.form-grid-tc .champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3a453f;
+    small { font-weight: 400; color: #97a09b; }
+  }
+  .requis { color: #c0392b; }
+}
+.champ-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  label { font-size: 13.5px; color: #3a453f; cursor: pointer; }
+}
+.form-footer-tc {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f3f1;
+}
+
+/* Type inactif dans la liste */
+.type-item.inactif { opacity: 0.6; }
+.tag-inactif {
+  background: #eceeed;
+  color: #8a938f;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  margin-left: 6px;
+  text-transform: uppercase;
+}
+.btn-icon.archive:hover { background: #FDF4E0; color: #a06f0a; }
+.btn-icon.restore:hover { background: #E7F1E9; color: #1B4D3E; }

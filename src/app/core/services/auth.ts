@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class Auth {
 
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = 'http://192.168.1.169:8080/api';
 
   constructor(private http: HttpClient) {}
 
@@ -117,9 +117,32 @@ export class Auth {
   getTypesConge(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/types-conge`);
   }
+// ============================================================
+  // JOURS FÉRIÉS
+  // ============================================================
 
   getJoursFeries(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/jours-feries`);
+  }
+
+  getJoursFeriesArchives(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/jours-feries/archives`);
+  }
+
+  creerJourFerie(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/jours-feries`, data);
+  }
+
+  modifierJourFerie(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/jours-feries/${id}`, data);
+  }
+
+  archiverJourFerie(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/jours-feries/${id}/archiver`, {}, { responseType: 'text' });
+  }
+
+  restaurerJourFerie(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/jours-feries/${id}/restaurer`, {}, { responseType: 'text' });
   }
 
   creerDemandeConge(data: any): Observable<any> {
@@ -206,5 +229,110 @@ export class Auth {
 
   restaurerUnite(id: number): Observable<any> {
     return this.http.put(`${this.apiUrl}/unites/${id}/restaurer`, {}, { responseType: 'text' });
+  }
+  // ============================================
+// MES DEMANDES (agent connecté)
+// ============================================
+getMesDemandes(idAgent: number): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/demandes-conge/agent/${idAgent}`);
+}
+exporterEmployesExcel(ids: number[]): Observable<Blob> {
+  return this.http.post(`${this.apiUrl}/employes/export`, ids, { responseType: 'blob' });
+}
+importerEmployes(fichier: File): Observable<any> {
+  const formData = new FormData();
+  formData.append('fichier', fichier);
+  return this.http.post(`${this.apiUrl}/employes/import`, formData);
+}
+// Tous les types (admin)
+  getTousTypesConge(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/types-conge/tous`);
+  }
+ 
+  creerTypeConge(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/types-conge`, data);
+  }
+ 
+  modifierTypeConge(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/types-conge/${id}`, data);
+  }
+ 
+  archiverTypeConge(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/types-conge/${id}/archiver`, {});
+  }
+ 
+  desarchiverTypeConge(id: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/types-conge/${id}/desarchiver`, {});
+  }
+
+
+  // Régularisation des soldes
+  getSoldesRegularisation(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/soldes/regularisation`);
+  }
+
+  recalculerTousLesSoldes(): Observable<any> {
+    return this.http.post(`${this.apiUrl}/soldes/recalculer`, {}, { responseType: 'text' });
+  }
+
+  recalculerSoldeAgent(idAgent: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/soldes/recalculer/${idAgent}`, {}, { responseType: 'text' });
+  }
+
+  ajusterSolde(idAgent: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/soldes/${idAgent}`, data, { responseType: 'text' });
+  }
+  // ============================================
+  // HISTORIQUE (admin) — toutes les demandes
+  // ============================================
+ getHistorique(): Observable<any[]> {
+    const user = this.getUtilisateurConnecte();
+    const id = user?.id;
+    return this.http.get<any[]>(`${this.apiUrl}/demandes-conge/historique/${id}`);
+  }
+
+  exporterHistoriqueExcel(ids: number[]): Observable<Blob> {
+    return this.http.post(`${this.apiUrl}/demandes-conge/export`, ids, { responseType: 'blob' });
+  }
+    exporterDashboardExcel(ids: number[]): Observable<Blob> {
+    return this.http.post(`${this.apiUrl}/demandes-conge/dashboard/export`, ids, { responseType: 'blob' });
+  }
+  // === NOTIFICATIONS ===
+  getNotifications(idUtilisateur: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/notifications/${idUtilisateur}`);
+  }
+
+  compterNotificationsNonLues(idUtilisateur: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/notifications/${idUtilisateur}/non-lues/count`);
+  }
+
+  marquerNotificationLue(idNotification: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/notifications/${idNotification}/lue`, {});
+  }
+
+  marquerToutesNotificationsLues(idUtilisateur: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/notifications/${idUtilisateur}/toutes-lues`, {});
+  }
+    // Lire les colonnes d'un fichier Excel (pour le mapping)
+  lireColonnesImport(fichier: File) {
+    const formData = new FormData();
+    formData.append('fichier', fichier);
+    return this.http.post<string[]>(`${this.apiUrl}/employes/import/colonnes`, formData);
+  }
+
+  // Importer les employés avec un mapping de colonnes
+   importerEmployesAvecMapping(fichier: File, mapping: { [champ: string]: string }) {
+    const formData = new FormData();
+    formData.append('fichier', fichier);
+    // On envoie le mapping sous forme "champ=colonne" séparés par des ;
+    const mappingStr = Object.entries(mapping)
+      .filter(([_, col]) => col)   // on ignore les champs non mappés
+      .map(([champ, col]) => `${champ}::${col}`)
+      .join(';;');
+    formData.append('mapping', mappingStr);
+    return this.http.post(`${this.apiUrl}/employes/import/mapping`, formData);
+  }
+    getPostesParDivision(idUnite: number) {
+    return this.http.get<any[]>(`${this.apiUrl}/employes/postes/par-division/${idUnite}`);
   }
 }

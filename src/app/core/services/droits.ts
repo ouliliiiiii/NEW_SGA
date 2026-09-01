@@ -8,7 +8,6 @@ export class Droits {
 
   constructor(private authService: Auth) {}
 
-  // Code du profil de l'utilisateur connecté (ex. "ADMIN", "DIRECTEUR", "CHEF_BUREAU")
   private codeProfil(): string {
     const u = this.authService.getUtilisateurConnecte();
     return u && u.codeProfil ? u.codeProfil : '';
@@ -19,6 +18,17 @@ export class Droits {
     return this.codeProfil() === 'ADMIN';
   }
 
+  // Profils de la haute direction : voient tout en consultation
+  estHauteDirection(): boolean {
+    const hauts = ['DG', 'SG', 'DAF'];
+    return hauts.includes(this.codeProfil());
+  }
+
+  // Peut consulter l'ensemble de l'application (admin + haute direction)
+  peutToutConsulter(): boolean {
+    return this.estAdmin() || this.estHauteDirection();
+  }
+
   // Les profils qui participent au circuit de validation
   estValidateur(): boolean {
     const validateurs = ['CHEF_DIVISION', 'DIRECTEUR', 'ADMIN', 'DAF', 'CSR', 'SG'];
@@ -27,39 +37,45 @@ export class Droits {
 
   // === Visibilité des MENUS ===
 
-  // Validation : seulement les validateurs
+  // Validation : validateurs + haute direction (pour voir)
   peutVoirValidation(): boolean {
-    return this.estValidateur();
+    return this.estValidateur() || this.peutToutConsulter();
   }
 
-  // Tableau de bord : seulement les validateurs (caché aux chefs de bureau/employés)
+  // Tableau de bord : validateurs + haute direction
   peutVoirTableauDeBord(): boolean {
-    return this.estValidateur();
+    return this.estValidateur() || this.peutToutConsulter();
   }
 
-  // Historique : seulement les validateurs
+  // Historique : validateurs + haute direction
+  // Historique : accessible à tous les agents (chacun voit sa direction)
   peutVoirHistorique(): boolean {
-    return this.estValidateur();
+    return true;
   }
 
-  // Régularisation : ADMIN seulement
+  // Employés : admin + haute direction (consultation)
+  peutVoirEmployes(): boolean {
+    return this.peutToutConsulter();
+  }
+
+  // Paramétrages / Structure : admin + haute direction (consultation)
+  peutVoirParametrages(): boolean {
+    return this.peutToutConsulter();
+  }
+
+  // Régularisation : ADMIN seulement (exclu pour la haute direction)
   peutVoirRegularisation(): boolean {
     return this.estAdmin();
   }
 
-  // Paramétrages (menu entier) : ADMIN seulement
-  peutVoirParametrages(): boolean {
-    return this.estAdmin();
-  }
+  // === Actions réservées (GESTION) : ADMIN seulement ===
 
-  // === Actions réservées (dans les pages) ===
-
-  // Boutons activer/modifier/consulter sur Employés : ADMIN seulement
+  // Boutons activer/modifier/créer/archiver sur Employés
   peutGererEmployes(): boolean {
     return this.estAdmin();
   }
 
-  // Ajouter/modifier/archiver dans les paramétrages : ADMIN seulement
+  // Ajouter/modifier/archiver dans les paramétrages
   peutGererParametrages(): boolean {
     return this.estAdmin();
   }

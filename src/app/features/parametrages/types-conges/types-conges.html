@@ -1,120 +1,163 @@
+<p-toast position="top-right"></p-toast>
 
 
+@if (chargement) {
+  <div class="etat-chargement">Chargement des types de congé…</div>
+} @else {
+  <div class="categories-grid">
 
-
-<div class="categories-grid">
-
-  <!-- CONGÉ SANS SOLDE -->
-  <div class="categorie-card">
-    <div class="cat-header">
-      <h3>💰 Congé sans solde</h3>
-      <button class="btn-add">➕ Ajouter</button>
-    </div>
-    <div class="types-list">
-      <div class="type-item">
-        <span>Congé sans solde</span>
-        <div class="type-actions">
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
+    <!-- SANS SOLDE -->
+    <div class="categorie-card">
+      <div class="cat-header">
+        <h3><i class="pi pi-wallet"></i> Congé sans solde</h3>
+        @if (droits.peutGererParametrages()) {
+          <button class="btn-add" (click)="ouvrirAjout('SANS_SOLDE')"><i class="pi pi-plus"></i> Ajouter</button>
+        }
+      </div>
+      <div class="types-list">
+        @for (t of typesSansSolde; track t.id) {
+          <div class="type-item" [class.inactif]="!t.actif">
+            <span>{{ t.libelle }} @if (!t.actif) { <small class="tag-inactif">archivé</small> }</span>
+            <div class="type-actions">
+              @if (t.dureeMaximale) { <span class="duree-badge">{{ t.dureeMaximale }} j</span> }
+              @if (droits.peutGererParametrages()) {
+                <button class="btn-icon" (click)="ouvrirEdition(t)" title="Modifier"><i class="pi pi-pencil"></i></button>
+                @if (t.actif) {
+                  <button class="btn-icon archive" (click)="archiverType(t)" title="Archiver"><i class="pi pi-inbox"></i></button>
+                } @else {
+                  <button class="btn-icon restore" (click)="desarchiverType(t)" title="Réactiver"><i class="pi pi-replay"></i></button>
+                }
+              }
+            </div>
+          </div>
+        }
+        @if (typesSansSolde.length === 0) { <p class="liste-vide">Aucun type dans cette catégorie.</p> }
       </div>
     </div>
+
+    <!-- DÉDUCTIBLE -->
+    <div class="categorie-card">
+      <div class="cat-header">
+        <h3><i class="pi pi-calendar"></i> Congé déductible</h3>
+        @if (droits.peutGererParametrages()) {
+          <button class="btn-add" (click)="ouvrirAjout('DEDUCTIBLE')"><i class="pi pi-plus"></i> Ajouter</button>
+        }
+      </div>
+      <div class="types-list">
+        @for (t of typesDeductibles; track t.id) {
+          <div class="type-item" [class.inactif]="!t.actif">
+            <span>{{ t.libelle }} @if (!t.actif) { <small class="tag-inactif">archivé</small> }</span>
+            <div class="type-actions">
+              @if (t.dureeMaximale) { <span class="duree-badge">{{ t.dureeMaximale }} j</span> }
+              @if (droits.peutGererParametrages()) {
+                <button class="btn-icon" (click)="ouvrirEdition(t)" title="Modifier"><i class="pi pi-pencil"></i></button>
+                @if (t.actif) {
+                  <button class="btn-icon archive" (click)="archiverType(t)" title="Archiver"><i class="pi pi-inbox"></i></button>
+                } @else {
+                  <button class="btn-icon restore" (click)="desarchiverType(t)" title="Réactiver"><i class="pi pi-replay"></i></button>
+                }
+              }
+            </div>
+          </div>
+        }
+        @if (typesDeductibles.length === 0) { <p class="liste-vide">Aucun type dans cette catégorie.</p> }
+      </div>
+    </div>
+
+    <!-- NON DÉDUCTIBLE -->
+    <div class="categorie-card">
+      <div class="cat-header">
+        <h3><i class="pi pi-gift"></i> Congé non déductible</h3>
+        @if (droits.peutGererParametrages()) {
+          <button class="btn-add" (click)="ouvrirAjout('NON_DEDUCTIBLE')"><i class="pi pi-plus"></i> Ajouter</button>
+        }
+      </div>
+      <div class="types-list">
+        @for (t of typesNonDeductibles; track t.id) {
+          <div class="type-item" [class.inactif]="!t.actif">
+            <span>{{ t.libelle }} @if (!t.actif) { <small class="tag-inactif">archivé</small> }</span>
+            <div class="type-actions">
+              @if (t.dureeMaximale) { <span class="duree-badge">{{ t.dureeMaximale }} j</span> }
+              @if (droits.peutGererParametrages()) {
+                <button class="btn-icon" (click)="ouvrirEdition(t)" title="Modifier"><i class="pi pi-pencil"></i></button>
+                @if (t.actif) {
+                  <button class="btn-icon archive" (click)="archiverType(t)" title="Archiver"><i class="pi pi-inbox"></i></button>
+                } @else {
+                  <button class="btn-icon restore" (click)="desarchiverType(t)" title="Réactiver"><i class="pi pi-replay"></i></button>
+                }
+              }
+            </div>
+          </div>
+        }
+        @if (typesNonDeductibles.length === 0) { <p class="liste-vide">Aucun type dans cette catégorie.</p> }
+      </div>
+    </div>
+
   </div>
+}
 
-  <!-- CONGÉ DÉDUCTIBLE -->
-  <div class="categorie-card">
-    <div class="cat-header">
-      <h3>📅 Congé déductible</h3>
-      <button class="btn-add">➕ Ajouter</button>
-    </div>
-    <div class="types-list">
-      <div class="type-item">
-        <span>Congé annuel</span>
-        <div class="type-actions">
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Congé maladie</span>
-        <div class="type-actions">
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Formation</span>
-        <div class="type-actions">
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- ===== MODALE AJOUT / ÉDITION ===== -->
+<p-dialog
+  [header]="typeEnModification ? 'Modifier le type' : 'Nouveau type de congé'"
+  [(visible)]="afficherModale"
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  [draggable]="false"
+  (onHide)="fermerModale()">
 
-  <!-- CONGÉ NON DÉDUCTIBLE -->
-  <div class="categorie-card">
-    <div class="cat-header">
-      <h3>🎉 Congé non déductible</h3>
-      <button class="btn-add">➕ Ajouter</button>
-    </div>
-    <div class="types-list">
-      <div class="type-item">
-        <span>Mariage</span>
-        <div class="type-actions">
-          <span class="duree-badge">3 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Baptême</span>
-        <div class="type-actions">
-          <span class="duree-badge">2 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Décès conjoint</span>
-        <div class="type-actions">
-          <span class="duree-badge">5 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Décès parent</span>
-        <div class="type-actions">
-          <span class="duree-badge">3 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Naissance</span>
-        <div class="type-actions">
-          <span class="duree-badge">3 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-      <div class="type-item">
-        <span>Maladie enfant</span>
-        <div class="type-actions">
-          <span class="duree-badge">2 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-      </div>
-       <div class="type-item">
-        <span>Maladie enfant</span>
-        <div class="type-actions">
-          <span class="duree-badge">2 j</span>
-          <button class="btn-icon">✏️</button>
-          <button class="btn-icon delete">🗑️</button>
-        </div>
-    </div>
-  </div>
+  <form [formGroup]="typeForm" (ngSubmit)="enregistrer()">
+    <div class="form-grid-tc">
 
-</div>
+      <div class="champ">
+        <label>Libellé <span class="requis">*</span></label>
+        <input pInputText formControlName="libelle" placeholder="Ex: Congé annuel" class="w-full" />
+      </div>
+
+      <div class="champ">
+        <label>Code <span class="requis">*</span></label>
+        <input pInputText formControlName="code" placeholder="Ex: ANNUEL" class="w-full" />
+      </div>
+
+      <div class="champ">
+        <label>Catégorie <span class="requis">*</span></label>
+        <p-select formControlName="categorie" [options]="categories" optionLabel="label" optionValue="value" placeholder="Choisissez" class="w-full"></p-select>
+      </div>
+
+      <div class="champ">
+        <label>Durée maximale (jours) <small>(vide = pas de plafond)</small></label>
+        <p-inputnumber formControlName="dureeMaximale" [min]="0" styleClass="w-full"></p-inputnumber>
+      </div>
+
+      <div class="champ-check">
+        <p-checkbox formControlName="justificatifRequis" [binary]="true" inputId="justif"></p-checkbox>
+        <label for="justif">Justificatif requis</label>
+      </div>
+
+      <div class="champ-check">
+        <p-checkbox formControlName="reserveFemme" [binary]="true" inputId="femme"></p-checkbox>
+        <label for="femme">Réservé aux femmes</label>
+      </div>
+
+      <div class="champ-check">
+        <p-checkbox formControlName="compteJoursOuvres" [binary]="true" inputId="ouvres"></p-checkbox>
+        <label for="ouvres">Compté en jours ouvrés (hors week-ends/fériés)</label>
+      </div>
+
+      <div class="champ-check">
+        <p-checkbox formControlName="actif" [binary]="true" inputId="actif"></p-checkbox>
+        <label for="actif">Type actif (visible dans le formulaire de demande)</label>
+      </div>
+
+    </div>
+
+    <div class="form-footer-tc">
+      <p-button label="Annuler" [outlined]="true" type="button" (onClick)="fermerModale()"></p-button>
+      <p-button
+        type="submit"
+        [label]="enregistrement ? 'Enregistrement...' : (typeEnModification ? 'Enregistrer' : 'Créer')"
+        [icon]="enregistrement ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        [disabled]="typeForm.invalid || enregistrement">
+      </p-button>
+    </div>
+  </form>
+</p-dialog>

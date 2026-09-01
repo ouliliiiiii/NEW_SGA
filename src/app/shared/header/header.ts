@@ -1,9 +1,10 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { Auth } from '../../core/services/auth';
 
 @Component({
   selector: 'app-header',
@@ -12,14 +13,20 @@ import { TooltipModule } from 'primeng/tooltip';
   templateUrl: './header.html',
   styleUrl: './header.scss'
 })
-export class Header implements OnInit {
+export class Header implements OnInit, OnDestroy {
 
   menuProfilOuvert: boolean = false;
   utilisateurConnecte: any = null;
 
+  // === NOTIFICATIONS ===
+  notifications: any[] = [];
+  nbNonLues: number = 0;
+  panneauNotifOuvert: boolean = false;
+  private intervalNotif: any = null;
+
   private pages: { [key: string]: { titre: string; sousTitre?: string; icone?: string } } = {
     '/accueil':                          { titre: 'Accueil', sousTitre: 'Votre espace personnel', icone: 'pi pi-home' },
-    '/tableau-de-bord':                  { titre: 'Tableau de bord', icone: 'pi pi-chart-bar' },
+    '/dashboard':                  { titre: 'Tableau de bord', icone: 'pi pi-chart-bar' },
     '/employes':                         { titre: 'Employés', sousTitre: 'Gestion du personnel', icone: 'pi pi-users' },
     '/validation':                       { titre: 'Validation', sousTitre: 'Demandes à traiter', icone: 'pi pi-check-circle' },
     '/regularisation':                   { titre: 'Régularisation', icone: 'pi pi-refresh' },
@@ -30,50 +37,118 @@ export class Header implements OnInit {
     '/parametrages/jours-feries':        { titre: 'Jours fériés', sousTitre: 'Gérez les jours fériés fixes et mobiles de l\'application', icone: 'pi pi-calendar' },
     '/parametrages/structure':           { titre: 'Structure organisationnelle',  sousTitre: 'Gérez les directions, divisions et services régionaux', icone: 'pi pi-sitemap' },
     '/profil':                           { titre: 'Mon profil', icone: 'pi pi-user' },
+    '/gestion_absences/mes-demandes': { titre: 'Mes demandes', sousTitre: 'Suivi de vos congés', icone: 'pi pi-file' },
   };
 
-  // URL courante (mise à jour à chaque navigation)
   private urlCourante: string = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private authService: Auth) {}
 
   get titreActuel(): string {
     return this.pages[this.urlCourante]?.titre || 'SGA';
   }
-
   get sousTitreActuel(): string {
     return this.pages[this.urlCourante]?.sousTitre || '';
   }
-
   get iconeActuelle(): string {
     return this.pages[this.urlCourante]?.icone || '';
   }
 
   ngOnInit() {
-    // Initialiser avec l'URL actuelle
     this.urlCourante = this.router.url;
 
-    // Mettre à jour à chaque changement de page
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: any) => {
       this.urlCourante = event.urlAfterRedirects;
       this.menuProfilOuvert = false;
+      this.panneauNotifOuvert = false;
     });
 
-    // Récupérer l'utilisateur connecté depuis localStorage
     const userStr = localStorage.getItem('utilisateur');
     if (userStr) {
       this.utilisateurConnecte = JSON.parse(userStr);
     }
+
+    // Charger le compteur au démarrage puis toutes les 30 secondes
+    this.rafraichirCompteur();
+    this.intervalNotif = setInterval(() => this.rafraichirCompteur(), 30000);
   }
 
-  // Fermer le menu si on clique ailleurs
+  ngOnDestroy() {
+    if (this.intervalNotif) {
+      clearInterval(this.intervalNotif);
+    }
+  }
+
+  // === NOTIFICATIONS ===
+  rafraichirCompteur() {
+    if (!this.utilisateurConnecte?.id) return;
+    this.authService.compterNotificationsNonLues(this.utilisateurConnecte.id).subscribe({
+      next: (n) => this.nbNonLues = n,
+      error: () => {}
+    });
+  }
+
+ togglePanneauNotif() {
+    this.panneauNotifOuvert = !this.panneauNotifOuvert;
+    if (this.panneauNotifOuvert) {
+      this.chargerNotifications();
+      // Marquer toutes les notifications comme lues à l'ouverture
+      if (this.nbNonLues > 0 && this.utilisateurConnecte?.id) {
+        this.authService.marquerToutesNotificationsLues(this.utilisateurConnecte.id).subscribe({
+          next: () => {
+            this.nbNonLues = 0;
+          }
+        });
+      }
+    }
+  }
+
+  chargerNotifications() {
+    if (!this.utilisateurConnecte?.id) return;
+    this.authService.getNotifications(this.utilisateurConnecte.id).subscribe({
+      next: (data) => this.notifications = data,
+      error: () => {}
+    });
+  }
+
+  cliquerNotification(n: any) {
+    if (!n.lu) {
+      this.authService.marquerNotificationLue(n.id).subscribe({
+        next: () => {
+          n.lu = true;
+          this.rafraichirCompteur();
+        }
+      });
+    }
+    // Rediriger vers la validation ou les demandes selon le type
+    if (n.type === 'DEMANDE_A_VALIDER') {
+      this.router.navigate(['/validation']);
+    } else {
+      this.router.navigate(['/gestion_absences/mes-demandes']);
+    }
+    this.panneauNotifOuvert = false;
+  }
+
+  toutMarquerLu() {
+    if (!this.utilisateurConnecte?.id) return;
+    this.authService.marquerToutesNotificationsLues(this.utilisateurConnecte.id).subscribe({
+      next: () => {
+        this.notifications.forEach(n => n.lu = true);
+        this.nbNonLues = 0;
+      }
+    });
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
     if (!target.closest('.profil-menu-container')) {
       this.menuProfilOuvert = false;
+    }
+    if (!target.closest('.notif-container')) {
+      this.panneauNotifOuvert = false;
     }
   }
 

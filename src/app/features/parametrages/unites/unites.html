@@ -1,7 +1,6 @@
 <p-toast position="top-right"></p-toast>
 
 <div class="bloc-header">
-  
   @if (droits.peutGererParametrages()) {
     <p-button label="Nouvelle unité" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
   }
@@ -20,81 +19,78 @@
 <!-- ACTIVES -->
 @if (ongletActif === 'actives') {
   <div class="table-wrap">
-    <table class="tbl">
-      <thead>
+    <p-table [value]="unitesActives" [paginator]="true" [rows]="10"
+             [rowsPerPageOptions]="[10, 25, 50]"
+             [showCurrentPageReport]="true"
+             currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords}"
+             [tableStyle]="{'min-width': '50rem'}">
+      <ng-template pTemplate="header">
         <tr>
-          <th>Code</th>
-          <th>Libellé</th>
+          <th pSortableColumn="code">Code <p-sortIcon field="code"></p-sortIcon></th>
+          <th pSortableColumn="libelle">Libellé <p-sortIcon field="libelle"></p-sortIcon></th>
           <th>Type</th>
           <th>Rattachement</th>
+          @if (droits.peutGererParametrages()) { <th class="ta-right">Actions</th> }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-u>
+        <tr>
+          <td><span class="code-badge">{{ u.code }}</span></td>
+          <td>{{ u.libelle }}</td>
+          <td>
+            <span class="type-badge" [class.type-regional]="u.type === 'SERVICE_REGIONAL'">
+              {{ libelleType(u) }}
+            </span>
+          </td>
+          <td>{{ rattachement(u) }}</td>
           @if (droits.peutGererParametrages()) {
-            <th class="ta-right">Actions</th>
+            <td class="ta-right">
+              <div class="actions-cell">
+                <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(u)"></p-button>
+                <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(u)"></p-button>
+              </div>
+            </td>
           }
         </tr>
-      </thead>
-      <tbody>
-        @for (u of unitesActives; track u.id) {
-          <tr>
-            <td><span class="code-badge">{{ u.code }}</span></td>
-            <td>{{ u.libelle }}</td>
-            <td>
-              <span class="type-badge" [class.type-regional]="u.type === 'SERVICE_REGIONAL'">
-                {{ libelleType(u) }}
-              </span>
-            </td>
-            <td>{{ rattachement(u) }}</td>
-            @if (droits.peutGererParametrages()) {
-              <td class="ta-right">
-                <div class="actions-cell">
-                  <p-button icon="pi pi-pencil" [outlined]="true" (onClick)="ouvrirEdition(u)"></p-button>
-                  <p-button icon="pi pi-inbox" [outlined]="true" severity="warn" (onClick)="archiver(u)"></p-button>
-                </div>
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité active</td></tr>
-        }
-      </tbody>
-    </table>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité active</td></tr>
+      </ng-template>
+    </p-table>
   </div>
 }
 
 <!-- ARCHIVÉES -->
 @if (ongletActif === 'archivees') {
   <div class="table-wrap">
-    <table class="tbl">
-      <thead>
+    <p-table [value]="unitesArchivees" [paginator]="true" [rows]="10"
+             [rowsPerPageOptions]="[10, 25, 50]"
+             [tableStyle]="{'min-width': '50rem'}">
+      <ng-template pTemplate="header">
         <tr>
-          <th>Code</th>
-          <th>Libellé</th>
-          <th>Type</th>
-          <th>Rattachement</th>
+          <th>Code</th><th>Libellé</th><th>Type</th><th>Rattachement</th>
+          @if (droits.peutGererParametrages()) { <th class="ta-right">Actions</th> }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-u>
+        <tr class="ligne-archivee">
+          <td><span class="code-badge gris">{{ u.code }}</span></td>
+          <td>{{ u.libelle }}</td>
+          <td>{{ libelleType(u) }}</td>
+          <td>{{ rattachement(u) }}</td>
           @if (droits.peutGererParametrages()) {
-            <th class="ta-right">Actions</th>
+            <td class="ta-right">
+              <div class="actions-cell">
+                <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(u)"></p-button>
+              </div>
+            </td>
           }
         </tr>
-      </thead>
-      <tbody>
-        @for (u of unitesArchivees; track u.id) {
-          <tr class="ligne-archivee">
-            <td><span class="code-badge gris">{{ u.code }}</span></td>
-            <td>{{ u.libelle }}</td>
-            <td>{{ libelleType(u) }}</td>
-            <td>{{ rattachement(u) }}</td>
-            @if (droits.peutGererParametrages()) {
-              <td class="ta-right">
-                <div class="actions-cell">
-                  <p-button icon="pi pi-replay" [outlined]="true" severity="success" (onClick)="restaurer(u)"></p-button>
-                </div>
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité archivée</td></tr>
-        }
-      </tbody>
-    </table>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="droits.peutGererParametrages() ? 5 : 4" class="vide">Aucune unité archivée</td></tr>
+      </ng-template>
+    </p-table>
   </div>
 }
 

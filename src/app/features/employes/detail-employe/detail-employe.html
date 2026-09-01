@@ -119,18 +119,28 @@
     </div>
 
    <!-- LOCALISATION PROFESSIONNELLE -->
+<!-- LOCALISATION PROFESSIONNELLE -->
 <div class="fiche-card">
   <div class="section-titre">
     <i class="pi pi-building"></i> Localisation professionnelle
   </div>
   <div class="info-grid">
     <div class="info-item">
+      <span class="info-label">Profil</span>
+      <span class="info-value">{{ employe.libelleProfil || '—' }}</span>
+    </div>
+   
+    <div class="info-item">
       <span class="info-label">Lieu de travail</span>
       <span class="info-value">{{ employe.libelleLieuTravail || '—' }}</span>
     </div>
     <div class="info-item">
-      <span class="info-label">Direction/Cellule</span>
+      <span class="info-label">Direction / Cellule</span>
       <span class="info-value">{{ employe.libelleDirection || '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Division</span>
+      <span class="info-value">{{ employe.libelleUniteo || '—' }}</span>
     </div>
     <div class="info-item">
       <span class="info-label">Fonction</span>
@@ -152,7 +162,6 @@
     </div>
   </div>
 </div>
-
     <!-- CONTACTS -->
     <div class="fiche-card">
       <div class="section-titre">
