@@ -335,4 +335,7 @@ importerEmployes(fichier: File): Observable<any> {
     getPostesParDivision(idUnite: number) {
     return this.http.get<any[]>(`${this.apiUrl}/employes/postes/par-division/${idUnite}`);
   }
+    getPostesParDirection(idDirection: number) {
+    return this.http.get<any[]>(`${this.apiUrl}/employes/postes/par-direction/${idDirection}`);
+  }
 }

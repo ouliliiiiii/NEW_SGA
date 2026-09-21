@@ -214,15 +214,25 @@
             </div>
             <div class="champ">
               <label>Date de naissance</label>
-              <p-datepicker formControlName="dateNaissance" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+              <p-datepicker [readonlyInput]="true" formControlName="dateNaissance" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
             </div>
-            <div class="champ">
+                        <div class="champ">
               <label>Date d'entrée en service <span class="requis">*</span></label>
-              <p-datepicker formControlName="dateEmbauche" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
+              <p-datepicker formControlName="dateEmbauche" dateFormat="dd/mm/yy"
+                [readonlyInput]="true" [maxDate]="today"
+                placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
             </div>
-            <div class="champ">
-              <label>CNI</label>
-              <input pInputText formControlName="cni" placeholder="Numéro CNI" class="w-full" />
+                        <div class="champ">
+              <label>CNI <small>(14 chiffres)</small></label>
+              <input pInputText formControlName="cni"
+                placeholder="14 chiffres"
+                maxlength="14"
+                (keypress)="autoriserChiffresSeulement($event)"
+                (paste)="nettoyerCollageNumerique($event, 'cni', 14)"
+                class="w-full" />
+              @if (employeForm.get('cni')?.value && employeForm.get('cni')?.invalid) {
+                <small style="color:#d33;">Le CNI doit contenir exactement 14 chiffres.</small>
+              }
             </div>
             <div class="champ">
               <label>Sexe</label>
@@ -260,7 +270,7 @@
               </div>
             }
 
-            <!-- DIVISION : chef de division, ou agent au siège -->
+                       <!-- DIVISION : chef de division, ou agent au siège -->
             @if (afficherDivision && !estRegional) {
               <div class="champ">
                 <label>Division</label>
@@ -269,13 +279,15 @@
                   placeholder="Sélectionnez une division" [showClear]="true" class="w-full"></p-select>
               </div>
             }
-            @if (afficherDivision && postesDivision.length > 0) {
-          <div class="champ">
-            <label>Poste occupé</label>
-            <p-select formControlName="idPoste" [options]="postesDivision" optionLabel="libelle" optionValue="id"
-              placeholder="Sélectionnez le poste" [showClear]="true" class="w-full"></p-select>
-          </div>
-        }
+
+            <!-- POSTE OCCUPÉ : s'affiche dès qu'il y a des postes (division OU cellule sans division) -->
+            @if (postesDivision.length > 0) {
+              <div class="champ">
+                <label>Poste occupé</label>
+                <p-select formControlName="idPoste" [options]="postesDivision" optionLabel="libelle" optionValue="id"
+                  placeholder="Sélectionnez le poste" [showClear]="true" class="w-full"></p-select>
+              </div>
+            }
 
             <!-- CSUR : cas régional (agent régional ou CSR) -->
             @if (afficherLieu && estRegional) {
@@ -312,13 +324,29 @@
           </div>
                     <div class="section-titre"><i class="pi pi-phone"></i> Contacts</div>
           <div class="form-grid">
-            <div class="champ">
-              <label>Tél. personnel</label>
-              <input pInputText formControlName="telephone" placeholder="77 000 00 00" class="w-full" />
+                       <div class="champ">
+              <label>Tél. personnel <small>(9 chiffres)</small></label>
+              <input pInputText formControlName="telephone"
+                placeholder="771234567"
+                maxlength="9"
+                (keypress)="autoriserChiffresSeulement($event)"
+                (paste)="nettoyerCollageNumerique($event, 'telephone', 9)"
+                class="w-full" />
+              @if (employeForm.get('telephone')?.value && employeForm.get('telephone')?.invalid) {
+                <small style="color:#d33;">Le numéro doit contenir exactement 9 chiffres.</small>
+              }
             </div>
-            <div class="champ">
-              <label>Téléphone fixe (bureau)</label>
-              <input pInputText formControlName="numeroDePoste" placeholder="33 000 00 00" class="w-full" />
+                        <div class="champ">
+              <label>Téléphone fixe (bureau) <small>(9 chiffres)</small></label>
+              <input pInputText formControlName="numeroDePoste"
+                placeholder="338000000"
+                maxlength="9"
+                (keypress)="autoriserChiffresSeulement($event)"
+                (paste)="nettoyerCollageNumerique($event, 'numeroDePoste', 9)"
+                class="w-full" />
+              @if (employeForm.get('numeroDePoste')?.value && employeForm.get('numeroDePoste')?.invalid) {
+                <small style="color:#d33;">Le numéro doit contenir exactement 9 chiffres.</small>
+              }
             </div>
             <div class="champ">
               <label>Email personnel</label>
@@ -362,7 +390,7 @@
                 </div>
                 <div class="champ">
                   <label>Date de naissance <span class="requis">*</span></label>
-                  <p-datepicker formControlName="dateNaissance" dateFormat="dd/mm/yy" [maxDate]="today" class="w-full"></p-datepicker>
+                  <p-datepicker [readonlyInput]="true" formControlName="dateNaissance" dateFormat="dd/mm/yy" [maxDate]="today" class="w-full"></p-datepicker>
                 </div>
                 <div class="enfant-supprimer">
                   <p-button icon="pi pi-trash" [rounded]="true" [text]="true" styleClass="btn-supprimer" (onClick)="supprimerLigneEnfant($index)"></p-button>

@@ -11,7 +11,7 @@
       <div class="section-titre"><i class="pi pi-user"></i> Agent concerné</div>
       <div class="champ">
         <label>Agent <span class="requis">*</span></label>
-        <p-select formControlName="idAgent" [options]="agents" optionLabel="nom" optionValue="id"
+        <p-select formControlName="idAgent" [options]="agents" optionLabel="nomComplet" optionValue="id"
           [filter]="true" filterBy="nom,prenom,matricule" placeholder="Sélectionnez un agent" class="w-full">
           <ng-template let-agent pTemplate="item">
             <span>{{ agent.prenom }} {{ agent.nom }}  — {{ agent.matricule }}</span>

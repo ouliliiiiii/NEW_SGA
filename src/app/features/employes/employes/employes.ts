@@ -32,7 +32,8 @@ import Swal from 'sweetalert2';
 })
 export class Employes implements OnInit {
   unitesFiltrees: any[] = [];
-
+  
+  dateMaxNaissance = new Date(new Date().setFullYear(new Date().getFullYear() - 18));
   // Le lieu de travail choisi est-il régional ?
   estRegional = false;
 
@@ -143,7 +144,7 @@ export class Employes implements OnInit {
       prenom:             ['', Validators.required],
       dateNaissance:      [null],
       dateEmbauche:       [null, Validators.required],
-      cni:                [''],
+      cni:                ['', [Validators.pattern(/^[0-9]{14}$/)]],
       sexe:               [null],
       idLieuTravail:      [null, Validators.required],
       idDirection:        [null],
@@ -152,8 +153,8 @@ export class Employes implements OnInit {
       idFonction:         [null],
       idCategorieSocioPro:[null],
       idSuperieur:        [null],
-      telephone:          [''],
-      numeroDePoste:      [''],
+      telephone: ['', [Validators.pattern(/^[0-9]{9}$/)]],
+      numeroDePoste: ['', [Validators.pattern(/^[0-9]{9}$/)]],
       idPoste:            [null],
       emailPersonnel:     [''],
       emailProfessionnel: ['', [Validators.required, Validators.email]],
@@ -758,14 +759,25 @@ export class Employes implements OnInit {
     this.cdr.detectChanges();
   }
   // Quand on choisit une direction (siège) : filtrer les divisions
-  onChangeDirection() {
+   onChangeDirection() {
     const idDir = this.employeForm.get('idDirection')?.value;
     if (idDir) {
       this.unitesFiltrees = this.unites.filter(
         u => u.type === 'DIVISION' && u.idDirection === idDir
       );
+
+      // Si la direction/cellule n'a PAS de divisions → charger ses postes directement
+      if (this.unitesFiltrees.length === 0) {
+        this.authService.getPostesParDirection(idDir).subscribe(postes => {
+          this.postesDivision = postes;
+          this.cdr.detectChanges();
+        });
+      } else {
+        this.postesDivision = [];  // il y a des divisions → on attend le choix d'une division
+      }
     } else {
       this.unitesFiltrees = [];
+      this.postesDivision = [];
     }
     this.employeForm.patchValue({ idUnite: null });
     this.premplirSuperieur();
@@ -838,5 +850,27 @@ export class Employes implements OnInit {
     this.directionFigee = false;
     this.estRegional = false;
     this.unitesFiltrees = [];
+  }
+    // Bloque tout ce qui n'est pas un chiffre à la frappe
+  autoriserChiffresSeulement(event: KeyboardEvent) {
+    const char = event.key;
+    if (!/[0-9]/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
+  // Quand on colle, ne garder que les chiffres (max 14)
+  nettoyerCollageCni(event: ClipboardEvent) {
+    event.preventDefault();
+    const texte = event.clipboardData?.getData('text') || '';
+    const chiffres = texte.replace(/[^0-9]/g, '').substring(0, 14);
+    this.employeForm.get('cni')?.setValue(chiffres);
+  }
+    // Collage : ne garder que les chiffres, limité à un maximum
+  nettoyerCollageNumerique(event: ClipboardEvent, champ: string, max: number) {
+    event.preventDefault();
+    const texte = event.clipboardData?.getData('text') || '';
+    const chiffres = texte.replace(/[^0-9]/g, '').substring(0, max);
+    this.employeForm.get(champ)?.setValue(chiffres);
   }
 }

@@ -84,22 +84,40 @@ export class NouvelleDemande implements OnInit {
   }
 
   ngOnInit() {
-    // Chargement des agents filtrés par la direction de l'utilisateur connecté,
-    // puis triés par ordre alphabétique (prénom, nom).
-    this.authService.getAgents().subscribe(d => {
+   this.authService.getAgents().subscribe(d => {
       const user = this.authService.getUtilisateurConnecte();
-      const idDirectionUser = user ? user.idDirection : null;
 
-      let liste = (idDirectionUser != null)
-        ? d.filter((a: any) => a.idDirection === idDirectionUser)
-        : d;
+      let liste = d;
+            if (user) {
+        const codeProfil = (user.codeProfil || '').toString().toUpperCase();
+        const estCsr = codeProfil === 'CSR';
+
+        // Cas CSR (régional) : filtrer par la CSUR (unité)
+        if (estCsr && user.idUnite != null) {
+          liste = d.filter((a: any) =>
+            a.idUniteo === user.idUnite || a.id === user.idAgent
+          );
+        }
+        // Cas siège : filtrer par direction
+        else if (user.idDirection != null) {
+          liste = d.filter((a: any) =>
+            a.idDirection === user.idDirection || a.id === user.idAgent
+          );
+        }
+        // Sinon (admin, etc.) : liste complète
+      }
 
       liste.sort((a: any, b: any) => {
         const nomA = `${a.prenom} ${a.nom}`.toLowerCase();
         const nomB = `${b.prenom} ${b.nom}`.toLowerCase();
+        
         return nomA.localeCompare(nomB);
       });
 
+       liste = liste.map((a: any) => ({
+        ...a,
+        nomComplet: `${a.prenom} ${a.nom} — ${a.matricule}`
+      }));
       this.agents = liste;
       this.cdr.detectChanges();
     });
