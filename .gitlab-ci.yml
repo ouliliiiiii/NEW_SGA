@@ -12,7 +12,8 @@ cache:
 
 build-job:
   stage: build
-  image: node:22-alpine
+  tags:
+    - srv-sga
   script:
     - echo "Installation des dependances..."
     - npm ci --cache .npm --prefer-offline
