@@ -18,8 +18,7 @@ import { Auth } from '../../../core/services/auth';
     PasswordModule,
     ButtonModule,
     CheckboxModule,
-    NgIf,
-    RouterLink
+    NgIf
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',

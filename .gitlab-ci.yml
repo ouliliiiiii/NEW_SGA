@@ -1,0 +1,57 @@
+stages:
+  - build
+  - deploy-preprod
+
+variables:
+  FRONT_DEPLOY_ROOT: /var/www/sga
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .npm/
+
+build-job:
+  stage: build
+  image: node:22-alpine
+  script:
+    - echo "Installation des dépendances..."
+    - npm ci --cache .npm --prefer-offline
+    - echo "Build de production..."
+    - npx ng build --configuration production
+    - ls dist/sga-frontend/browser/index.html
+  artifacts:
+    paths:
+      - dist/sga-frontend/browser/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+deploy-preprod:
+  stage: deploy-preprod
+  tags:
+    - srv-sga
+  needs:
+    - build-job
+  before_script:
+    - echo "Cible de déploiement : $FRONT_DEPLOY_ROOT"
+  script:
+    - RELEASE="$(date +%Y%m%d-%H%M%S)-$CI_COMMIT_SHORT_SHA"
+    - mkdir -p "$FRONT_DEPLOY_ROOT/releases/$RELEASE"
+    - cp -r dist/sga-frontend/browser/. "$FRONT_DEPLOY_ROOT/releases/$RELEASE/"
+    - ls "$FRONT_DEPLOY_ROOT/releases/$RELEASE/index.html"
+    - ln -sfn "$FRONT_DEPLOY_ROOT/releases/$RELEASE" "$FRONT_DEPLOY_ROOT/current"
+    - sudo systemctl reload nginx
+    - echo "Déployé : $RELEASE"
+    - echo "Nettoyage : conservation des 3 dernières releases..."
+    - cd "$FRONT_DEPLOY_ROOT/releases" && ls -1t | tail -n +4 | xargs -r rm -rf
+  environment:
+    name: preprod
+    url: http://10.100.226.67
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: manual
+  allow_failure: false
+
+# deploy-prod à ajouter plus tard, une fois le frontend validé
+# et le backend repris — même modèle que deploy-preprod, avec
+# un environnement/serveur de prod distinct le moment venu.
