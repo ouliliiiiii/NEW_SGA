@@ -19,6 +19,10 @@ export class Sidebar {
     this.utilisateur = this.authService.getUtilisateurConnecte();
   }
 
+   ngOnInit() {
+    this.utilisateur = this.authService.getUtilisateurConnecte();
+  }
+
   get initiales(): string {
     if (!this.utilisateur) return '';
     const p = this.utilisateur.prenom ? this.utilisateur.prenom.charAt(0) : '';

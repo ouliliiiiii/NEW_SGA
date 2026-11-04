@@ -1,100 +1,193 @@
 <p-toast position="top-right"></p-toast>
 
-
-
-<!-- ===== BARRE DE FILTRAGE ===== -->
-<div class="filtre-card">
-  <div class="filtre-haut">
-    <div class="filtre-recherche">
-      <i class="pi pi-search"></i>
-      <input type="text" [(ngModel)]="recherche" placeholder="Nom, prénom, matricule…" />
-    </div>
-  </div>
-  <div class="filtre-bas">
-    <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="id"
-      placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
-    <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="id"
-      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
-    <p-select [(ngModel)]="filtreStatut" [options]="statutsAgent" optionLabel="label" optionValue="value"
-      placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
-    <button class="btn-reinit" (click)="reinitialiserFiltres()">
-      <i class="pi pi-refresh"></i> Réinitialiser
-    </button>
-  </div>
+<!-- ===== ONGLETS ===== -->
+<div class="onglets-regul">
+  <button class="onglet" [class.actif]="ongletActif === 'REGUL'" (click)="ongletActif = 'REGUL'">
+    <i class="pi pi-sliders-h"></i> Régularisation
+  </button>
+  <button class="onglet" [class.actif]="ongletActif === 'HISTO'" (click)="ouvrirHistorique()">
+    <i class="pi pi-history"></i> Historique
+  </button>
 </div>
 
+<!-- ======================= ONGLET RÉGULARISATION ======================= -->
+@if (ongletActif === 'REGUL') {
 
-<div class="page-header">
+  
  
-  <span class="liste-compteur">Agents ({{ nombreAgents }})</span>
 
-  @if (droits.peutVoirRegularisation()) {
-    <div class="header-actions">
-      
+  <!-- ===== BARRE DE FILTRAGE ===== -->
+  <div class="filtre-card">
+    <div class="filtre-haut">
+      <div class="filtre-recherche">
+        <i class="pi pi-search"></i>
+        <input type="text" [(ngModel)]="recherche" placeholder="Nom, prénom, matricule…" />
+      </div>
     </div>
-    <p-button
-      [label]="recalculGlobalEnCours ? 'Recalcul...' : 'Recalculer tous les soldes'"
-      [icon]="recalculGlobalEnCours ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
-      (onClick)="recalculerTout()"
-      [disabled]="recalculGlobalEnCours">
-    </p-button>
+    <div class="filtre-bas">
+      <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="id"
+        placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+      <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="id"
+        placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
+      <p-select [(ngModel)]="filtreStatut" [options]="statutsAgent" optionLabel="label" optionValue="value"
+        placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
+      <button class="btn-reinit" (click)="reinitialiserFiltres()">
+        <i class="pi pi-refresh"></i> Réinitialiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Bouton Import -->
+
+
+  
+    <div class="liste-header">
+      <span class="liste-compteur">Agents ({{ nombreAgents }})</span>
+        @if (droits.peutVoirRegularisation()) {
+          <div class="header-actions">
+            <p-button label="Importer régularisations" icon="pi pi-upload"
+              [outlined]="true" (onClick)="declencherImportRegul()"></p-button>
+            <input #fichierRegul type="file" accept=".xlsx,.xls" style="display:none"
+              (change)="onImportRegulFichier($event)" />
+
+            <p-button
+              [label]="recalculGlobalEnCours ? 'Recalcul...' : 'Recalculer tous les soldes'"
+              [icon]="recalculGlobalEnCours ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
+              (onClick)="recalculerTout()"
+              [disabled]="recalculGlobalEnCours">
+            </p-button>
+          </div>
+        }
+    </div>
+
+
+
+
+  <!-- ===== TABLEAU ===== -->
+  <div class="table-card">
+    <p-table
+      [value]="agentsFiltres"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[5, 10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
+      emptyMessage="Aucun agent ne correspond aux filtres"
+      [tableStyle]="{'min-width': '75rem'}">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="matricule">Matricule <p-sortIcon field="matricule"></p-sortIcon></th>
+          <th pSortableColumn="nom">Nom & Prénom <p-sortIcon field="nom"></p-sortIcon></th>
+          <th pSortableColumn="libelleDirection">Direction <p-sortIcon field="libelleDirection"></p-sortIcon></th>
+          <th class="col-num">Acquis</th>
+          <th class="col-num">Échus</th>
+          <th class="col-num">Pris</th>
+          <th class="col-num">Reliquat</th>
+          @if (droits.peutVoirRegularisation()) {
+            <th style="width: 150px; text-align: center;">Actions</th>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-agent>
+        <tr>
+          <td>{{ agent.matricule }}</td>
+          <td><span class="agent-nom">{{ agent.prenom }} {{ agent.nom }}</span></td>
+          <td>{{ agent.libelleDirection || '—' }}</td>
+          <td class="col-num">{{ agent.nbCongesAcquis ?? 0 }}</td>
+          <td class="col-num"><strong>{{ agent.nbCongesReliquat ?? 0 }}</strong></td>
+          <td class="col-num">{{ agent.nbCongesEchus ?? 0 }}</td>
+          <td class="col-num">{{ agent.nbJourPrisDeductible ?? 0 }}</td>
+          @if (droits.peutVoirRegularisation()) {
+            <td>
+              <div class="actions">
+                <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
+                  pTooltip="Ajuster" tooltipPosition="top" styleClass="btn-ajuster"
+                  (onClick)="ouvrirAjustement(agent)"></p-button>
+                <p-button icon="pi pi-refresh" [rounded]="true" [text]="true"
+                  pTooltip="Recalculer" tooltipPosition="top" styleClass="btn-recalc"
+                  (onClick)="recalculerAgent(agent)"></p-button>
+              </div>
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+}
+
+<!-- ======================= ONGLET HISTORIQUE ======================= -->
+@if (ongletActif === 'HISTO') {
+
+  <div class="filtre-card">
+    <div class="filtre-haut">
+      <div class="filtre-recherche">
+        <i class="pi pi-search"></i>
+        <input type="text" [(ngModel)]="rechercheHisto" placeholder="Nom, prénom, matricule…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <span class="liste-compteur">Régularisations ({{ historiqueFiltre.length }})</span>
+  </div>
+
+  <div class="table-card">
+    <p-table
+      [value]="historiqueFiltre"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[5, 10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords}"
+      emptyMessage="Aucune régularisation"
+      [tableStyle]="{'min-width': '70rem'}">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Matricule</th>
+          <th>Prénom & Nom</th>
+          <th>Date début</th>
+          <th>Date fin</th>
+          <th class="col-num">Nb jours</th>
+          <th>Date opération</th>
+          <th>Effectué par</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-r>
+        <tr>
+          <td>{{ r.matricule }}</td>
+          <td><span class="agent-nom">{{ r.prenom }} {{ r.nom }}</span></td>
+          <td>{{ r.dateDebut ? (r.dateDebut | date:'dd/MM/yyyy') : '—' }}</td>
+          <td>{{ r.dateFin ? (r.dateFin | date:'dd/MM/yyyy') : '—' }}</td>
+          <td class="col-num"><strong>{{ r.nbJours ?? 0 }}</strong></td>
+          <td>{{ r.dateOperation ? (r.dateOperation | date:'dd/MM/yy HH:mm') : '—' }}</td>
+          <td>{{ r.effectuePar || '—' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+}
+
+<!-- ===== POPUP RÉSULTAT D'IMPORT (hors onglets) ===== -->
+<p-dialog header="Résultat de l'import" [(visible)]="resultatImportVisible" [modal]="true" [style]="{width:'500px'}">
+  @if (resultatImport) {
+    <p><strong>Lignes traitées :</strong> {{ resultatImport.totalLignes }}</p>
+    <p><strong>Régularisations créées :</strong> {{ resultatImport.crees }}</p>
+    @if (resultatImport.erreurs > 0) {
+      <p style="color:#C0392B;"><strong>Erreurs :</strong> {{ resultatImport.erreurs }}</p>
+      <ul style="color:#C0392B;font-size:.85rem;max-height:200px;overflow:auto;">
+        @for (msg of resultatImport.messagesErreur; track msg) { <li>{{ msg }}</li> }
+      </ul>
+    }
   }
-</div>
+</p-dialog>
 
-<!-- ===== TABLEAU ===== -->
-<div class="table-card">
-  <p-table
-    [value]="agentsFiltres"
-    [paginator]="true"
-    [rows]="10"
-    [rowsPerPageOptions]="[5, 10, 25, 50]"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
-    emptyMessage="Aucun agent ne correspond aux filtres"
-    [tableStyle]="{'min-width': '75rem'}">
-
-    <ng-template pTemplate="header">
-      <tr>
-        <th pSortableColumn="matricule">Matricule <p-sortIcon field="matricule"></p-sortIcon></th>
-        <th pSortableColumn="nom">Nom & Prénom <p-sortIcon field="nom"></p-sortIcon></th>
-        <th pSortableColumn="libelleDirection">Direction <p-sortIcon field="libelleDirection"></p-sortIcon></th>
-        <th class="col-num">Acquis</th>
-        <th class="col-num">Reliquat</th>
-        <th class="col-num">Échus</th>
-        <th class="col-num">Pris</th>
-        @if (droits.peutVoirRegularisation()) {
-          <th style="width: 150px; text-align: center;">Actions</th>
-        }
-      </tr>
-    </ng-template>
-
-    <ng-template pTemplate="body" let-agent>
-      <tr>
-        <td>{{ agent.matricule }}</td>
-        <td><span class="agent-nom">{{ agent.prenom }} {{ agent.nom }}</span></td>
-        <td>{{ agent.libelleDirection || '—' }}</td>
-        <td class="col-num">{{ agent.nbCongesAcquis ?? 0 }}</td>
-        <td class="col-num"><strong>{{ agent.nbCongesReliquat ?? 0 }}</strong></td>
-        <td class="col-num">{{ agent.nbCongesEchus ?? 0 }}</td>
-        <td class="col-num">{{ agent.nbJourPrisDeductible ?? 0 }}</td>
-        @if (droits.peutVoirRegularisation()) {
-          <td>
-            <div class="actions">
-              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true"
-                pTooltip="Ajuster" tooltipPosition="top" styleClass="btn-ajuster"
-                (onClick)="ouvrirAjustement(agent)"></p-button>
-              <p-button icon="pi pi-refresh" [rounded]="true" [text]="true"
-                pTooltip="Recalculer" tooltipPosition="top" styleClass="btn-recalc"
-                (onClick)="recalculerAgent(agent)"></p-button>
-            </div>
-          </td>
-        }
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
-
-<!-- ===== MODALE D'AJUSTEMENT ===== -->
+<!-- ===== MODALE D'AJUSTEMENT (inchangée) ===== -->
 <p-dialog
   [header]="agentEnAjustement ? ('Ajuster le solde — ' + agentEnAjustement.prenom + ' ' + agentEnAjustement.nom) : 'Ajuster le solde'"
   [(visible)]="afficherModale"
@@ -105,24 +198,49 @@
 
   @if (agentEnAjustement) {
     <div class="ajust-contenu">
- 
+
       <p class="ajust-info">
         <i class="pi pi-info-circle"></i>
-        Les congés acquis, le reliquat et les échus sont calculés automatiquement à partir de la date de prise de service. Vous pouvez ajuster les jours pris (qui recalculeront le reliquat) et les jours sans solde (suivi informatif).
+        Les congés acquis, le reliquat et les échus sont calculés automatiquement à partir de la date de prise de service. Saisissez la période à régulariser : les jours pris sont calculés automatiquement.
       </p>
- 
-      <div class="section-titre"><i class="pi pi-pencil"></i> Valeurs modifiables</div>
+
+      <div class="section-titre"><i class="pi pi-pencil"></i> Période à régulariser</div>
+
       <div class="ajust-grid">
         <div class="champ">
-          <label>Jours pris (déductibles)</label>
-          <p-inputnumber [(ngModel)]="ajustement.nbJourPrisDeductible" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+          <label>Date de début <span class="requis">*</span></label>
+          <p-datepicker [(ngModel)]="dateDebut" dateFormat="dd/mm/yy"
+            placeholder="JJ/MM/AAAA" appendTo="body" styleClass="w-full"
+            (onSelect)="calculerJoursPris()"></p-datepicker>
         </div>
         <div class="champ">
-          <label>Jours sans solde <small>(suivi, sans impact)</small></label>
-          <p-inputnumber [(ngModel)]="ajustement.nbJourSansSolde" [minFractionDigits]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber>
+          <label>Moment</label>
+          <p-select [(ngModel)]="momentDebut" [options]="moments"
+            optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"
+            (onChange)="calculerJoursPris()"></p-select>
         </div>
       </div>
- 
+
+      <div class="ajust-grid">
+        <div class="champ">
+          <label>Date de fin <span class="requis">*</span></label>
+          <p-datepicker [(ngModel)]="dateFin" dateFormat="dd/mm/yy"
+            placeholder="JJ/MM/AAAA" appendTo="body" styleClass="w-full"
+            (onSelect)="calculerJoursPris()"></p-datepicker>
+        </div>
+        <div class="champ">
+          <label>Moment</label>
+          <p-select [(ngModel)]="momentFin" [options]="moments"
+            optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"
+            (onChange)="calculerJoursPris()"></p-select>
+        </div>
+      </div>
+
+      <div class="champ">
+        <label>Jours pris (calculés automatiquement)</label>
+        <p-inputnumber [(ngModel)]="ajustement.nbJourPrisDeductible" [readonly]="true" styleClass="w-full"></p-inputnumber>
+      </div>
+
       <div class="section-titre"><i class="pi pi-lock"></i> Valeurs calculées (lecture seule)</div>
       <div class="ajust-lecture">
         <div class="ro-item">
@@ -133,7 +251,7 @@
           <span class="ro-label">Reliquat</span>
           <span class="ro-val">{{ agentEnAjustement.nbCongesReliquat ?? 0 }}</span>
         </div>
-         <div class="ro-item">
+        <div class="ro-item">
           <span class="ro-label">Congés supplémentaires</span>
           <span class="ro-val">{{ agentEnAjustement.nbCongesSupplementaire ?? 0 }}</span>
         </div>
@@ -146,7 +264,7 @@
           <span class="ro-val">{{ agentEnAjustement.dateDernierCalcul ? (agentEnAjustement.dateDernierCalcul | date:'dd/MM/yy HH:mm') : '—' }}</span>
         </div>
       </div>
- 
+
       <div class="ajust-footer">
         <p-button label="Annuler" [outlined]="true" (onClick)="fermerModale()"></p-button>
         <p-button
@@ -156,7 +274,7 @@
           [disabled]="enregistrement">
         </p-button>
       </div>
- 
+
     </div>
   }
 </p-dialog>

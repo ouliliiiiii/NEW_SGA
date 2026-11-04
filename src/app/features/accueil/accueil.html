@@ -16,9 +16,9 @@
 <div class="tabs-card">
 
   <div class="tabs-buttons">
-    <button [class.active]="ongletActif === 'solde'" (click)="changerOnglet('solde')">Solde</button>
-    <button [class.active]="ongletActif === 'pro'" (click)="changerOnglet('pro')">Infos professionnelles</button>
-    <button [class.active]="ongletActif === 'perso'" (click)="changerOnglet('perso')">Infos personnelles</button>
+    <button [class.active]="ongletActif === 'solde'" (click)="changerOnglet('solde')">Situation Globale des congés</button>
+    <button [class.active]="ongletActif === 'pro'" (click)="changerOnglet('pro')">Informations Professionnelles</button>
+    <button [class.active]="ongletActif === 'perso'" (click)="changerOnglet('perso')">Informations Personnelles</button>
   </div>
 
   <div class="tabs-content">
@@ -36,7 +36,7 @@
             <div class="sbv">{{ solde.nbJourPrisDeductible || 0 }}</div>
           </div>
           <div class="sb">
-            <div class="sb-label">Reliquat des congés</div>
+            <div class="sb-label">Solde</div>
             <div class="sbv">{{ solde.nbCongesReliquat || 0 }}</div>
           </div>
           <div class="sb">
@@ -62,9 +62,10 @@
       <div class="info-grid">
         <div class="ii"><div class="il">Matricule</div><div class="iv">{{ profil?.matricule || '—' }}</div></div>
         <div class="ii"><div class="il">Poste</div><div class="iv">{{ profil?.libelleFonction || profil?.poste || '—' }}</div></div>
-        <div class="ii"><div class="il">Département</div><div class="iv">{{ profil?.libelleDirection || '—' }}</div></div>
+        <div class="ii"><div class="il">Direction/Cellule</div><div class="iv">{{ profil?.libelleDirection || '—' }}</div></div>
         <div class="ii"><div class="il">Type de contrat</div><div class="iv">{{ profil?.typeContrat || '—' }}</div></div>
         <div class="ii"><div class="il">Date d'embauche</div><div class="iv">{{ profil?.dateEmbauche ? (profil.dateEmbauche | date:'dd/MM/yyyy') : '—' }}</div></div>
+        <div class="ii"><div class="il">Date de fin de contrat</div><div class="iv">{{ profil?.dateFinContrat ? (profil.dateFinContrat | date:'dd/MM/yyyy') : '—' }}</div></div>
         <div class="ii"><div class="il">Statut</div><div class="iv">● {{ profil?.statut || '—' }}</div></div>
       </div>
     }

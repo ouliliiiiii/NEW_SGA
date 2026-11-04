@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { BehaviorSubject } from 'rxjs';
+
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -239,11 +243,7 @@ getMesDemandes(idAgent: number): Observable<any[]> {
 exporterEmployesExcel(ids: number[]): Observable<Blob> {
   return this.http.post(`${this.apiUrl}/employes/export`, ids, { responseType: 'blob' });
 }
-importerEmployes(fichier: File): Observable<any> {
-  const formData = new FormData();
-  formData.append('fichier', fichier);
-  return this.http.post(`${this.apiUrl}/employes/import`, formData);
-}
+
 // Tous les types (admin)
   getTousTypesConge(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/types-conge/tous`);
@@ -332,10 +332,43 @@ importerEmployes(fichier: File): Observable<any> {
     formData.append('mapping', mappingStr);
     return this.http.post(`${this.apiUrl}/employes/import/mapping`, formData);
   }
+
+  
     getPostesParDivision(idUnite: number) {
     return this.http.get<any[]>(`${this.apiUrl}/employes/postes/par-division/${idUnite}`);
   }
     getPostesParDirection(idDirection: number) {
     return this.http.get<any[]>(`${this.apiUrl}/employes/postes/par-direction/${idDirection}`);
   }
+    getEchusADate(idAgent: number, date: string) {
+    return this.http.get<any>(`${this.apiUrl}/demandes-conge/echus-a-date?idAgent=${idAgent}&date=${date}`);
+  }
+
+    // Historique des régularisations
+  getHistoriqueRegularisations(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/soldes/regularisation/historique`);
+  }
+
+  // Import de régularisations en masse
+  importerRegularisations(fichier: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('fichier', fichier);
+    return this.http.post(`${this.apiUrl}/soldes/regularisation/import`, formData);
+  } 
+
+  exporterDemandesZip(ids: number[]): Observable<Blob> {
+  return this.http.post(`${this.apiUrl}/demandes-conge/export-zip`, ids, { responseType: 'blob' });
+}
+
+// Télécharger la permission (PDF) — titre optionnel
+telechargerPermission(idDemande: number, titre?: string): Observable<Blob> {
+  let url = `${this.apiUrl}/demandes-conge/${idDemande}/permission`;
+  if (titre) url += `?titre=${encodeURIComponent(titre)}`;
+  return this.http.get(url, { responseType: 'blob' });
+}
+
+// URL du justificatif (pour l'ouvrir dans un nouvel onglet)
+getUrlJustificatif(idDemande: number): string {
+  return `${this.apiUrl}/demandes-conge/${idDemande}/justificatif-fichier`;
+}
 }

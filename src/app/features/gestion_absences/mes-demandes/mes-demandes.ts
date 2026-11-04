@@ -5,6 +5,7 @@ import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-mes-demandes',
@@ -29,7 +30,8 @@ export class MesDemandes implements OnInit {
   constructor(
     private authService: Auth,
     private messageService: MessageService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+     private http: HttpClient 
   ) {}
 
   ngOnInit() {
@@ -134,5 +136,28 @@ export class MesDemandes implements OnInit {
     this.detailVisible = false;
     this.demandeDetail = null;
     this.etapesCircuit = [];
+  }
+    // Voir le justificatif (ouvre dans un nouvel onglet)
+  voirJustificatif(d: any) {
+    this.http.get(this.authService.getUrlJustificatif(d.id), { responseType: 'blob' })
+      .subscribe({
+        next: (blob: Blob) => window.open(window.URL.createObjectURL(blob), '_blank'),
+        error: () => this.messageService.add({ severity: 'error', summary: 'Erreur',
+          detail: 'Impossible d\'ouvrir le justificatif', life: 4000 })
+      });
+  }
+
+  // Télécharger ma permission (PDF) — titre automatique
+  telechargerPermission(d: any) {
+    this.authService.telechargerPermission(d.id).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `permission_${d.id}.pdf`; a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Erreur',
+        detail: 'Impossible de générer la permission', life: 4000 })
+    });
   }
 }

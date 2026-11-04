@@ -127,27 +127,6 @@
         <label>Durée maximale (jours) <small>(vide = pas de plafond)</small></label>
         <p-inputnumber formControlName="dureeMaximale" [min]="0" styleClass="w-full"></p-inputnumber>
       </div>
-
-      <div class="champ-check">
-        <p-checkbox formControlName="justificatifRequis" [binary]="true" inputId="justif"></p-checkbox>
-        <label for="justif">Justificatif requis</label>
-      </div>
-
-      <div class="champ-check">
-        <p-checkbox formControlName="reserveFemme" [binary]="true" inputId="femme"></p-checkbox>
-        <label for="femme">Réservé aux femmes</label>
-      </div>
-
-      <div class="champ-check">
-        <p-checkbox formControlName="compteJoursOuvres" [binary]="true" inputId="ouvres"></p-checkbox>
-        <label for="ouvres">Compté en jours ouvrés (hors week-ends/fériés)</label>
-      </div>
-
-      <div class="champ-check">
-        <p-checkbox formControlName="actif" [binary]="true" inputId="actif"></p-checkbox>
-        <label for="actif">Type actif (visible dans le formulaire de demande)</label>
-      </div>
-
     </div>
 
     <div class="form-footer-tc">

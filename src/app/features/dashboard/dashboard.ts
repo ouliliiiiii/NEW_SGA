@@ -8,11 +8,12 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { SelectModule } from 'primeng/select';
 import { ChartModule } from 'primeng/chart';
+import { AutoCompleteModule } from 'primeng/autocomplete';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, ToastModule, SelectModule, ChartModule],
+  imports: [CommonModule, FormsModule, ButtonModule, ToastModule, AutoCompleteModule, SelectModule, ChartModule],
   providers: [MessageService],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
@@ -53,12 +54,17 @@ export class Dashboard implements OnInit {
   unites: any[] = [];
   typesConge: any[] = [];
   agents: any[] = [];
+  employesSelectionnes: any[] = [];   // les employés choisis (pour filtre + export)
+suggestions: any[] = [];
+
 
   // === DONNÉES GRAPHIQUES ===
   chartStatut: any;
   chartType: any;
   chartMensuel: any;
-  chartSexe: any;
+  chartSexe: any; 
+chartDirection: any;
+chartLieu: any;
   optionsDonut: any;
   optionsBarres: any;
   optionsCourbe: any;
@@ -113,11 +119,10 @@ export class Dashboard implements OnInit {
   // === FILTRAGE ===
    get demandesFiltrees(): any[] {
     return this.demandes.filter(d => {
-      // Recherche : nom, prénom ou matricule
-      if (this.recherche && this.recherche.trim()) {
-        const q = this.recherche.toLowerCase().trim();
-        const cible = `${d.prenomAgent || ''} ${d.nomAgent || ''} ${d.matriculeAgent || ''}`.toLowerCase();
-        if (!cible.includes(q)) return false;
+      // Filtre par employés sélectionnés (autocomplete)
+      if (this.employesSelectionnes && this.employesSelectionnes.length > 0) {
+        const matricules = this.employesSelectionnes.map(e => e.matricule);
+        if (!matricules.includes(d.matriculeAgent)) return false;
       }
       if (this.filtreSexe && d.sexeAgent !== this.filtreSexe) return false;
       if (this.filtreDirection && d.directionAgent !== this.filtreDirection) return false;
@@ -130,7 +135,23 @@ export class Dashboard implements OnInit {
       return true;
     });
   }
-
+// Appelé quand l'utilisateur tape : propose les employés correspondants
+  rechercherEmployes(event: any) {
+    const q = (event.query || '').toLowerCase().trim();
+    const vus = new Set<string>();
+    const agents: any[] = [];
+    for (const d of this.demandes) {
+      const cle = d.matriculeAgent;
+      if (cle && !vus.has(cle)) {
+        vus.add(cle);
+        agents.push({
+          matricule: d.matriculeAgent,
+          label: `${d.prenomAgent || ''} ${d.nomAgent || ''} (${d.matriculeAgent})`
+        });
+      }
+    }
+    this.suggestions = agents.filter(a => a.label.toLowerCase().includes(q));
+  }
   reinitialiserFiltres() {
     this.filtreSexe = '';
     this.filtreDirection = '';
@@ -168,18 +189,22 @@ export class Dashboard implements OnInit {
       }]
     };
 
-    // 2) Par type de congé (histogramme vertical)
-    const parType: any = {};
+   
+       // Par catégorie : Déductible vs Non déductible (regroupe les 3 types en 2)
+    let nbDeductible = 0, nbNonDeductible = 0;
     for (const d of data) {
-      const t = d.libelleTypeConge || 'Non défini';
-      parType[t] = (parType[t] || 0) + 1;
+      if ((d.categorieTypeConge || '').toUpperCase() === 'DEDUCTIBLE') {
+        nbDeductible++;
+      } else {
+        nbNonDeductible++;
+      }
     }
     this.chartType = {
-      labels: Object.keys(parType),
+      labels: ['Déductible', 'Non déductible'],
       datasets: [{
         label: 'Demandes',
-        data: Object.values(parType),
-        backgroundColor: this.or,
+        data: [nbDeductible, nbNonDeductible],
+        backgroundColor: [this.vert, this.or],
         borderRadius: 6
       }]
     };
@@ -216,6 +241,40 @@ export class Dashboard implements OnInit {
         borderRadius: 6
       }]
     };
+
+    // ① Par direction/cellule — trié du plus grand au plus petit
+    const parDirection: any = {};
+    for (const d of data) {
+      const dir = d.directionAgent || 'Non définie';
+      parDirection[dir] = (parDirection[dir] || 0) + 1;
+    }
+    // Trier par nombre de demandes décroissant
+    const dirTriees = Object.entries(parDirection)
+      .sort((a: any, b: any) => b[1] - a[1]);
+    this.chartDirection = {
+      labels: dirTriees.map((e: any) => e[0]),
+      datasets: [{
+        label: 'Demandes par direction',
+        data: dirTriees.map((e: any) => e[1]),
+        backgroundColor: this.vert,
+        borderRadius: 6
+      }]
+    };
+
+    // ② Siège vs Région
+    const parLieu: any = { SIEGE: 0, REGIONAL: 0 };
+    for (const d of data) {
+      const lieu = d.typeLieuAgent === 'REGIONAL' ? 'REGIONAL' : 'SIEGE';
+      parLieu[lieu]++;
+    }
+    this.chartLieu = {
+      labels: ['Siège', 'Région'],
+      datasets: [{
+        data: [parLieu.SIEGE, parLieu.REGIONAL],
+        backgroundColor: [this.vert, this.or]
+      }]
+    };
+
   }
 
   formaterMois(m: string): string {
@@ -269,4 +328,12 @@ export class Dashboard implements OnInit {
       }
     });
   }
+
+
+  // Hauteur dynamique pour un graphe à barres, selon son nombre de lignes
+hauteurBarres(chart: any): string {
+  const nb = chart?.labels?.length || 1;
+  return Math.max(nb * 42, 160) + 'px';   // 42px par barre, minimum 160px
+}
+
 }

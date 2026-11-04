@@ -216,22 +216,39 @@
               <label>Date de naissance</label>
               <p-datepicker [readonlyInput]="true" formControlName="dateNaissance" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
             </div>
-                        <div class="champ">
+            <div class="champ">
               <label>Date d'entrée en service <span class="requis">*</span></label>
               <p-datepicker formControlName="dateEmbauche" dateFormat="dd/mm/yy"
                 [readonlyInput]="true" [maxDate]="today"
                 placeholder="JJ/MM/AAAA" class="w-full"></p-datepicker>
             </div>
-                        <div class="champ">
-              <label>CNI <small>(14 chiffres)</small></label>
+<div class="champ">
+  <label>Date de fin de contrat</label>
+  <p-datepicker
+    formControlName="dateFinContrat"
+    dateFormat="dd/mm/yy"
+    [readonlyInput]="true"
+    class="w-full"
+    placeholder="jj/mm/aaaa">
+  </p-datepicker>
+</div>
+
+            <div class="champ">
+              <label>CNI <span class="requis">*</span> <small>(14 chiffres)</small></label>
               <input pInputText formControlName="cni"
                 placeholder="14 chiffres"
                 maxlength="14"
                 (keypress)="autoriserChiffresSeulement($event)"
                 (paste)="nettoyerCollageNumerique($event, 'cni', 14)"
                 class="w-full" />
-              @if (employeForm.get('cni')?.value && employeForm.get('cni')?.invalid) {
-                <small style="color:#d33;">Le CNI doit contenir exactement 14 chiffres.</small>
+              @if (employeForm.get('cni')?.invalid && employeForm.get('cni')?.touched) {
+                <small style="color:#d33;">
+                  @if (employeForm.get('cni')?.errors?.['required']) {
+                    Le CNI est obligatoire.
+                  } @else {
+                    Le CNI doit contenir exactement 14 chiffres.
+                  }
+                </small>
               }
             </div>
             <div class="champ">
@@ -464,6 +481,7 @@
         [disabled]="employeForm.invalid || chargement">
       </p-button>
     </div>
+  
 
   </form>
 </p-dialog>

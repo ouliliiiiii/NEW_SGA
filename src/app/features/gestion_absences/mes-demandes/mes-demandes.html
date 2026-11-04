@@ -120,18 +120,26 @@
   </div>
 }
 
-        <!-- Justificatif : prêt à accueillir le fichier (backend à venir) -->
-        <div class="dt-justif">
-          <span class="dt-motif-label">Justificatif</span>
-          @if (demandeDetail.justificatif) {
-            <a class="dt-justif-lien" [href]="demandeDetail.justificatif" target="_blank">
-              <i class="pi pi-file"></i>
-              <span>{{ demandeDetail.nomJustificatif || 'Voir le justificatif' }}</span>
+               <!-- Documents : permission + justificatif -->
+        <div class="dt-section">
+          <span class="dt-section-titre">Documents</span>
+          <div class="dt-docs">
+            <button class="dt-doc-btn dt-doc-pdf" (click)="telechargerPermission(demandeDetail)">
+              <i class="pi pi-file-pdf"></i>
+              <span>Télécharger ma permission</span>
               <i class="pi pi-download"></i>
-            </a>
-          } @else {
-            <p class="dt-justif-vide"><i class="pi pi-paperclip"></i> Aucun justificatif attaché.</p>
-          }
+            </button>
+
+            @if (demandeDetail.justificatif) {
+              <button class="dt-doc-btn" (click)="voirJustificatif(demandeDetail)">
+                <i class="pi pi-paperclip"></i>
+                <span>Voir le justificatif</span>
+                <i class="pi pi-external-link"></i>
+              </button>
+            } @else {
+              <p class="dt-justif-vide"><i class="pi pi-paperclip"></i> Aucun justificatif attaché.</p>
+            }
+          </div>
         </div>
 
         <!-- Suivi de validation -->

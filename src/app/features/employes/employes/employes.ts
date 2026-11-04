@@ -24,7 +24,7 @@ import Swal from 'sweetalert2';
     CommonModule, ReactiveFormsModule, FormsModule,
     ButtonModule, InputTextModule, InputNumberModule, DialogModule,
     TableModule, SelectModule, DatePickerModule,
-    TooltipModule, ToastModule, TabsModule
+    TooltipModule, ToastModule, TabsModule,FormsModule 
   ],
   providers: [MessageService],
   templateUrl: './employes.html',
@@ -126,6 +126,7 @@ export class Employes implements OnInit {
     { cle: 'adresse2',    libelle: 'Adresse 2',             obligatoire: false },
     { cle: 'ville',       libelle: 'Ville',                 obligatoire: false }
   ];
+   
 
   employeForm: FormGroup;
 
@@ -144,7 +145,8 @@ export class Employes implements OnInit {
       prenom:             ['', Validators.required],
       dateNaissance:      [null],
       dateEmbauche:       [null, Validators.required],
-      cni:                ['', [Validators.pattern(/^[0-9]{14}$/)]],
+      dateFinContrat: [null],
+      cni: ['', [Validators.required, Validators.pattern(/^[0-9]{14}$/)]],
       sexe:               [null],
       idLieuTravail:      [null, Validators.required],
       idDirection:        [null],
@@ -208,10 +210,16 @@ export class Employes implements OnInit {
     this.authService.getAgentsReferentiel().subscribe(d => { this.agents = d; this.cdr.detectChanges(); });
   }
 
-  chargerEmployes(apres?: () => void) {
+     chargerEmployes(apres?: () => void) {
     this.authService.getAgents().subscribe(d => {
-      this.tousLesEmployes = d;
-      this.employes = d;
+      // Trier par date de création décroissante : les plus récents en haut
+      const tries = [...d].sort((a: any, b: any) => {
+        const dateA = a.dateCreation ? new Date(a.dateCreation).getTime() : 0;
+        const dateB = b.dateCreation ? new Date(b.dateCreation).getTime() : 0;
+        return dateB - dateA;
+      });
+      this.tousLesEmployes = tries;
+      this.employes = tries;
       this.cdr.detectChanges();
       if (apres) apres();
     });
@@ -335,7 +343,7 @@ export class Employes implements OnInit {
     if (input) input.click();
   }
 
-    onImportFichier(event: any) {
+  onImportFichier(event: any) {
     const fichier = event.target.files?.[0];
     if (!fichier) return;
 
@@ -357,10 +365,9 @@ export class Employes implements OnInit {
 
     // Lire les colonnes du fichier pour préparer le mapping
     this.authService.lireColonnesImport(fichier).subscribe({
-      next: (colonnes: string[]) => {
+            next: (colonnes: string[]) => {
         this.importEnCours = false;
 
-        // --- Vérifier que le fichier a des colonnes ---
         if (!colonnes || colonnes.length === 0) {
           this.messageService.add({
             severity: 'error',
@@ -372,8 +379,8 @@ export class Employes implements OnInit {
         }
 
         this.colonnesFichier = colonnes;
-        this.initialiserMapping();       // pré-remplissage automatique
-        this.mappingVisible = true;      // ouvrir le popup
+        this.initialiserMapping();       // ← prépare directement le mapping (plus de choix de type)
+        this.mappingVisible = true;      // ouvrir le popup de mapping
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -388,11 +395,12 @@ export class Employes implements OnInit {
     });
     event.target.value = '';
   }
-    // Pré-remplissage automatique : associe les colonnes dont le nom correspond
+
+   
+     // Pré-remplissage automatique : associe les colonnes dont le nom correspond
   initialiserMapping() {
     this.mapping = {};
     for (const champ of this.champsImport) {
-      // Cherche une colonne du fichier dont le nom ressemble au libellé du champ
       const trouvee = this.colonnesFichier.find(col =>
         this.normaliser(col) === this.normaliser(champ.libelle)
         || this.normaliser(col) === this.normaliser(champ.cle)
@@ -412,15 +420,16 @@ export class Employes implements OnInit {
   // Les champs obligatoires non mappés (pour bloquer l'import)
   get champsObligatoiresManquants(): string[] {
     return this.champsImport
-      .filter(c => !this.mapping[c.cle])   // tout champ sans colonne associée
+      .filter(c => c.obligatoire && !this.mapping[c.cle])
       .map(c => c.libelle);
   }
 
   get peutLancerImport(): boolean {
+    // Tous les champs obligatoires doivent être mappés
     return this.champsObligatoiresManquants.length === 0;
   }
 
-  // Lancer l'import avec le mapping
+    // Lancer l'import (employés + enfants dans le même fichier)
   lancerImportAvecMapping() {
     if (!this.fichierImport || !this.peutLancerImport) return;
 
@@ -491,6 +500,7 @@ export class Employes implements OnInit {
           prenom:              detail.prenom,
           dateNaissance:       detail.dateNaissance ? new Date(detail.dateNaissance) : null,
           dateEmbauche:        detail.dateEmbauche ? new Date(detail.dateEmbauche) : null,
+          dateFinContrat:      detail.dateFinContrat ? new Date(detail.dateFinContrat) : null,
           cni:                 detail.cni,
           sexe:                detail.sexe,
           idLieuTravail:       detail.idLieuTravail,
@@ -536,6 +546,8 @@ export class Employes implements OnInit {
           dateDernierCalcul:      s.dateDernierCalcul
         };
 
+         this.employeForm.markAllAsTouched();
+
         this.cdr.detectChanges();
       },
       error: () => {
@@ -555,6 +567,7 @@ export class Employes implements OnInit {
       prenom:              f.prenom,
       dateNaissance:       f.dateNaissance,
       dateEmbauche:        f.dateEmbauche,
+      dateFinContrat:      f.dateFinContrat,
       cni:                 f.cni,
       sexe:                f.sexe,
       nbEnfants:           f.enfants?.length || 0,
@@ -752,6 +765,35 @@ export class Employes implements OnInit {
         break;
     }
 
+       // ─── Synchroniser les validateurs des rattachements avec leur affichage ───
+    const ctrlLieu = this.employeForm.get('idLieuTravail');
+    if (this.afficherLieu) {
+      ctrlLieu?.setValidators([Validators.required]);
+    } else {
+      ctrlLieu?.clearValidators();
+      ctrlLieu?.setValue(null);
+    }
+    ctrlLieu?.updateValueAndValidity();
+
+    const ctrlDir = this.employeForm.get('idDirection');
+    if (this.afficherDirection) {
+      ctrlDir?.setValidators([Validators.required]);
+    } else {
+      ctrlDir?.clearValidators();
+      // on ne vide PAS si la direction est figée (ex: DAF = id 15)
+      if (!this.directionFigee) ctrlDir?.setValue(null);
+    }
+    ctrlDir?.updateValueAndValidity();
+
+    const ctrlUnite = this.employeForm.get('idUnite');
+    if (this.afficherDivision) {
+      ctrlUnite?.setValidators([Validators.required]);
+    } else {
+      ctrlUnite?.clearValidators();
+      ctrlUnite?.setValue(null);
+    }
+    ctrlUnite?.updateValueAndValidity();
+
     // Pré-remplir le supérieur seulement en création
     if (!conserverValeurs) {
       this.premplirSuperieur();
@@ -873,4 +915,14 @@ export class Employes implements OnInit {
     const chiffres = texte.replace(/[^0-9]/g, '').substring(0, max);
     this.employeForm.get(champ)?.setValue(chiffres);
   }
+
+  get champsInvalides(): string[] {
+  const invalides: string[] = [];
+  Object.keys(this.employeForm.controls).forEach(nom => {
+    if (this.employeForm.get(nom)?.invalid) {
+      invalides.push(nom);
+    }
+  });
+  return invalides;
+}
 }

@@ -149,6 +149,7 @@
 .detail-section-titre {
   font-weight: 700; color: var(--vert);
   font-size: .95rem; margin-bottom: .6rem;
+  margin-top: 20px;;
 }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; }
 .detail-item { display: flex; flex-direction: column; }
@@ -188,4 +189,43 @@
 @media (max-width: 640px) {
   .detail-grid { grid-template-columns: 1fr; }
   .solde-grid { grid-template-columns: 1fr; }
+}
+.onglets-statut {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid #edf0ef;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.onglets-statut .onglet {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6b7a89;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s;
+}
+.onglets-statut .onglet:hover { color: #2c3e50; }
+.onglets-statut .onglet.actif {
+  color: #2c3e50;
+  border-bottom-color: #2c3e50;
+}
+.onglets-statut .badge-nb {
+  background: #e4e9ee;
+  color: #33424f;
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.onglets-statut .onglet.actif .badge-nb {
+  background: #2c3e50;
+  color: #fff;
 }
