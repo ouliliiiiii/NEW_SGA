@@ -18,7 +18,7 @@ import { ViewChild, ElementRef } from '@angular/core';
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    ButtonModule, TableModule, DialogModule, SelectModule, InputNumberModule, ToastModule, 
+    ButtonModule, TableModule, DialogModule, SelectModule, InputNumberModule, ToastModule,
     DatePickerModule,
   ],
   providers: [MessageService],
@@ -58,14 +58,22 @@ moments = [
   recherche = '';
   filtreDirection: any = null;
   filtreDivision: any = null;
-  filtreStatut: any = null;
+  filtreReliquat: any = null;      // B : reliquat (EPUISE / DISPO)
+  filtreAnciennete: any = null;    // C : ancienneté (PLUS3 / MOINS3)
 
   directions: any[] = [];
   unites: any[] = [];
 
-   statutsAgent = [
-    { label: 'Actif',   value: 'ACTIF' },
-    { label: 'Inactif', value: 'INACTIF' }
+  // Options du filtre Reliquat
+  optionsReliquat = [
+    { label: 'Reliquat épuisé (≤ 0)',   value: 'EPUISE' },
+    { label: 'Reliquat disponible (> 0)', value: 'DISPO' }
+  ];
+
+  // Options du filtre Ancienneté
+  optionsAnciennete = [
+    { label: '3 ans et plus',   value: 'PLUS3' },
+    { label: 'Moins de 3 ans',  value: 'MOINS3' }
   ];
 
   // Modale d'ajustement
@@ -98,8 +106,10 @@ moments = [
     this.chargement = true;
     this.authService.getSoldesRegularisation().subscribe({
       next: (d) => {
-        this.tousLesAgents = d;
-        this.agents = d;
+        // On ne régularise que les agents ACTIFS
+        const actifs = (d || []).filter((a: any) => a.statut === 'ACTIF');
+        this.tousLesAgents = actifs;
+        this.agents = actifs;
         this.chargement = false;
         this.cdr.detectChanges();
       },
@@ -108,6 +118,19 @@ moments = [
         this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Impossible de charger les soldes', life: 4000 });
       }
     });
+  }
+
+  // Ancienneté en années à partir de la date de prise de service
+  // ⚠️ adapte 'dateEmbauche' au vrai nom du champ renvoyé par l'API si besoin
+  private anneesAnciennete(agent: any): number | null {
+    const d = agent?.dateEmbauche;
+    if (!d) return null;
+    const debut = new Date(d);
+    const maintenant = new Date();
+    let annees = maintenant.getFullYear() - debut.getFullYear();
+    const m = maintenant.getMonth() - debut.getMonth();
+    if (m < 0 || (m === 0 && maintenant.getDate() < debut.getDate())) annees--;
+    return annees;
   }
 
   // ===== FILTRAGE =====
@@ -123,7 +146,24 @@ moments = [
     }
     if (this.filtreDirection != null) liste = liste.filter(e => e.idDirection === this.filtreDirection);
     if (this.filtreDivision != null) liste = liste.filter(e => e.idUniteo === this.filtreDivision);
-    if (this.filtreStatut != null) liste = liste.filter(e => e.statut === this.filtreStatut);
+
+    // B : filtre Reliquat
+    if (this.filtreReliquat != null) {
+      liste = liste.filter(e => {
+        const r = e.nbCongesReliquat ?? 0;
+        return this.filtreReliquat === 'EPUISE' ? r <= 0 : r > 0;
+      });
+    }
+
+    // C : filtre Ancienneté
+    if (this.filtreAnciennete != null) {
+      liste = liste.filter(e => {
+        const a = this.anneesAnciennete(e);
+        if (a == null) return false;
+        return this.filtreAnciennete === 'PLUS3' ? a >= 3 : a < 3;
+      });
+    }
+
     return liste;
   }
 
@@ -133,7 +173,8 @@ moments = [
     this.recherche = '';
     this.filtreDirection = null;
     this.filtreDivision = null;
-    this.filtreStatut = null;
+    this.filtreReliquat = null;
+    this.filtreAnciennete = null;
   }
 
   // ===== RECALCUL =====
@@ -180,7 +221,7 @@ moments = [
     this.afficherModale = false;
     this.agentEnAjustement = null;
   }
-  
+
 
   enregistrerAjustement() {
     if (!this.agentEnAjustement) return;
@@ -287,7 +328,7 @@ moments = [
         this.resultatImportVisible = true;
         // Recharger les soldes si des régularisations ont été créées
         if (res.crees > 0) {
-          this.chargerSoldes();   // ← adapte au nom de ta méthode de chargement des agents
+          this.chargerSoldes();
         }
         this.cdr.detectChanges();
       },
@@ -299,5 +340,5 @@ moments = [
     event.target.value = '';
   }
 
- 
+
 }

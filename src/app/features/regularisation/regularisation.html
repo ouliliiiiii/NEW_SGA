@@ -13,9 +13,6 @@
 <!-- ======================= ONGLET RÉGULARISATION ======================= -->
 @if (ongletActif === 'REGUL') {
 
-  
- 
-
   <!-- ===== BARRE DE FILTRAGE ===== -->
   <div class="filtre-card">
     <div class="filtre-haut">
@@ -29,39 +26,34 @@
         placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
       <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="id"
         placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
-      <p-select [(ngModel)]="filtreStatut" [options]="statutsAgent" optionLabel="label" optionValue="value"
-        placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
+      <p-select [(ngModel)]="filtreReliquat" [options]="optionsReliquat" optionLabel="label" optionValue="value"
+        placeholder="Reliquat" [showClear]="true" styleClass="filtre-select"></p-select>
+      <p-select [(ngModel)]="filtreAnciennete" [options]="optionsAnciennete" optionLabel="label" optionValue="value"
+        placeholder="Ancienneté" [showClear]="true" styleClass="filtre-select"></p-select>
       <button class="btn-reinit" (click)="reinitialiserFiltres()">
         <i class="pi pi-refresh"></i> Réinitialiser
       </button>
     </div>
   </div>
 
-  <!-- Bouton Import -->
+  <div class="liste-header">
+    <span class="liste-compteur">Agents ({{ nombreAgents }})</span>
+    @if (droits.peutVoirRegularisation()) {
+      <div class="header-actions">
+        <p-button label="Importer régularisations" icon="pi pi-upload"
+          [outlined]="true" (onClick)="declencherImportRegul()"></p-button>
+        <input #fichierRegul type="file" accept=".xlsx,.xls" style="display:none"
+          (change)="onImportRegulFichier($event)" />
 
-
-  
-    <div class="liste-header">
-      <span class="liste-compteur">Agents ({{ nombreAgents }})</span>
-        @if (droits.peutVoirRegularisation()) {
-          <div class="header-actions">
-            <p-button label="Importer régularisations" icon="pi pi-upload"
-              [outlined]="true" (onClick)="declencherImportRegul()"></p-button>
-            <input #fichierRegul type="file" accept=".xlsx,.xls" style="display:none"
-              (change)="onImportRegulFichier($event)" />
-
-            <p-button
-              [label]="recalculGlobalEnCours ? 'Recalcul...' : 'Recalculer tous les soldes'"
-              [icon]="recalculGlobalEnCours ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
-              (onClick)="recalculerTout()"
-              [disabled]="recalculGlobalEnCours">
-            </p-button>
-          </div>
-        }
-    </div>
-
-
-
+        <p-button
+          [label]="recalculGlobalEnCours ? 'Recalcul...' : 'Recalculer tous les soldes'"
+          [icon]="recalculGlobalEnCours ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
+          (onClick)="recalculerTout()"
+          [disabled]="recalculGlobalEnCours">
+        </p-button>
+      </div>
+    }
+  </div>
 
   <!-- ===== TABLEAU ===== -->
   <div class="table-card">
@@ -73,13 +65,14 @@
       [showCurrentPageReport]="true"
       currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
       emptyMessage="Aucun agent ne correspond aux filtres"
-      [tableStyle]="{'min-width': '75rem'}">
+      [tableStyle]="{'min-width': '80rem'}">
 
       <ng-template pTemplate="header">
         <tr>
           <th pSortableColumn="matricule">Matricule <p-sortIcon field="matricule"></p-sortIcon></th>
           <th pSortableColumn="nom">Nom & Prénom <p-sortIcon field="nom"></p-sortIcon></th>
           <th pSortableColumn="libelleDirection">Direction <p-sortIcon field="libelleDirection"></p-sortIcon></th>
+          <th pSortableColumn="dateEmbauche">Prise de service <p-sortIcon field="dateEmbauche"></p-sortIcon></th>
           <th class="col-num">Acquis</th>
           <th class="col-num">Échus</th>
           <th class="col-num">Pris</th>
@@ -95,10 +88,11 @@
           <td>{{ agent.matricule }}</td>
           <td><span class="agent-nom">{{ agent.prenom }} {{ agent.nom }}</span></td>
           <td>{{ agent.libelleDirection || '—' }}</td>
+          <td>{{ agent.dateEmbauche ? (agent.dateEmbauche | date:'dd/MM/yyyy') : '—' }}</td>
           <td class="col-num">{{ agent.nbCongesAcquis ?? 0 }}</td>
-          <td class="col-num"><strong>{{ agent.nbCongesReliquat ?? 0 }}</strong></td>
           <td class="col-num">{{ agent.nbCongesEchus ?? 0 }}</td>
           <td class="col-num">{{ agent.nbJourPrisDeductible ?? 0 }}</td>
+          <td class="col-num"><strong>{{ agent.nbCongesReliquat ?? 0 }}</strong></td>
           @if (droits.peutVoirRegularisation()) {
             <td>
               <div class="actions">
