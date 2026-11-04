@@ -10,37 +10,70 @@ import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ToastModule } from 'primeng/toast';
+import { DatePickerModule } from 'primeng/datepicker';
+import { ViewChild, ElementRef } from '@angular/core';
 
 @Component({
   selector: 'app-regularisation',
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    ButtonModule, TableModule, DialogModule, SelectModule, InputNumberModule, ToastModule
+    ButtonModule, TableModule, DialogModule, SelectModule, InputNumberModule, ToastModule,
+    DatePickerModule,
   ],
   providers: [MessageService],
   templateUrl: './regularisation.html',
   styleUrl: './regularisation.scss'
 })
 export class Regularisation implements OnInit {
+  // Onglets
+  ongletActif: 'REGUL' | 'HISTO' = 'REGUL';
 
+  // Historique
+  historique: any[] = [];
+  rechercheHisto: string = '';
+
+  // Import régularisations
+  @ViewChild('fichierRegul') fichierRegul!: ElementRef;
+  resultatImport: any = null;
+  resultatImportVisible: boolean = false;
   agents: any[] = [];
   tousLesAgents: any[] = [];
   chargement = false;
   recalculGlobalEnCours = false;
 
+  dateDebut: Date | null = null;
+dateFin: Date | null = null;
+momentDebut: string = 'JOURNEE';
+momentFin: string = 'JOURNEE';
+
+// Mêmes options que nouvelle-demande
+moments = [
+  { label: 'Journée complète', value: 'JOURNEE' },
+  { label: 'Matin', value: 'MATIN' },
+  { label: 'Après-midi', value: 'APRES_MIDI' }
+];
+
   // Filtres
   recherche = '';
   filtreDirection: any = null;
   filtreDivision: any = null;
-  filtreStatut: any = null;
+  filtreReliquat: any = null;      // B : reliquat (EPUISE / DISPO)
+  filtreAnciennete: any = null;    // C : ancienneté (PLUS3 / MOINS3)
 
   directions: any[] = [];
   unites: any[] = [];
 
-   statutsAgent = [
-    { label: 'Actif',   value: 'ACTIF' },
-    { label: 'Inactif', value: 'INACTIF' }
+  // Options du filtre Reliquat
+  optionsReliquat = [
+    { label: 'Reliquat épuisé (≤ 0)',   value: 'EPUISE' },
+    { label: 'Reliquat disponible (> 0)', value: 'DISPO' }
+  ];
+
+  // Options du filtre Ancienneté
+  optionsAnciennete = [
+    { label: '3 ans et plus',   value: 'PLUS3' },
+    { label: 'Moins de 3 ans',  value: 'MOINS3' }
   ];
 
   // Modale d'ajustement
@@ -73,8 +106,10 @@ export class Regularisation implements OnInit {
     this.chargement = true;
     this.authService.getSoldesRegularisation().subscribe({
       next: (d) => {
-        this.tousLesAgents = d;
-        this.agents = d;
+        // On ne régularise que les agents ACTIFS
+        const actifs = (d || []).filter((a: any) => a.statut === 'ACTIF');
+        this.tousLesAgents = actifs;
+        this.agents = actifs;
         this.chargement = false;
         this.cdr.detectChanges();
       },
@@ -83,6 +118,19 @@ export class Regularisation implements OnInit {
         this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Impossible de charger les soldes', life: 4000 });
       }
     });
+  }
+
+  // Ancienneté en années à partir de la date de prise de service
+  // ⚠️ adapte 'dateEmbauche' au vrai nom du champ renvoyé par l'API si besoin
+  private anneesAnciennete(agent: any): number | null {
+    const d = agent?.dateEmbauche;
+    if (!d) return null;
+    const debut = new Date(d);
+    const maintenant = new Date();
+    let annees = maintenant.getFullYear() - debut.getFullYear();
+    const m = maintenant.getMonth() - debut.getMonth();
+    if (m < 0 || (m === 0 && maintenant.getDate() < debut.getDate())) annees--;
+    return annees;
   }
 
   // ===== FILTRAGE =====
@@ -98,7 +146,24 @@ export class Regularisation implements OnInit {
     }
     if (this.filtreDirection != null) liste = liste.filter(e => e.idDirection === this.filtreDirection);
     if (this.filtreDivision != null) liste = liste.filter(e => e.idUniteo === this.filtreDivision);
-    if (this.filtreStatut != null) liste = liste.filter(e => e.statut === this.filtreStatut);
+
+    // B : filtre Reliquat
+    if (this.filtreReliquat != null) {
+      liste = liste.filter(e => {
+        const r = e.nbCongesReliquat ?? 0;
+        return this.filtreReliquat === 'EPUISE' ? r <= 0 : r > 0;
+      });
+    }
+
+    // C : filtre Ancienneté
+    if (this.filtreAnciennete != null) {
+      liste = liste.filter(e => {
+        const a = this.anneesAnciennete(e);
+        if (a == null) return false;
+        return this.filtreAnciennete === 'PLUS3' ? a >= 3 : a < 3;
+      });
+    }
+
     return liste;
   }
 
@@ -108,7 +173,8 @@ export class Regularisation implements OnInit {
     this.recherche = '';
     this.filtreDirection = null;
     this.filtreDivision = null;
-    this.filtreStatut = null;
+    this.filtreReliquat = null;
+    this.filtreAnciennete = null;
   }
 
   // ===== RECALCUL =====
@@ -156,8 +222,22 @@ export class Regularisation implements OnInit {
     this.agentEnAjustement = null;
   }
 
+
   enregistrerAjustement() {
     if (!this.agentEnAjustement) return;
+
+    // Validation : dates obligatoires
+    if (!this.dateDebut || !this.dateFin) {
+      this.messageService.add({ severity: 'warn', summary: 'Dates manquantes', detail: 'Veuillez saisir la date de début et de fin.', life: 4000 });
+      return;
+    }
+
+    // On injecte la période dans l'objet envoyé au backend
+    this.ajustement.dateDebut = this.dateDebut;
+    this.ajustement.dateFin = this.dateFin;
+    this.ajustement.momentDebut = this.momentDebut;
+    this.ajustement.momentFin = this.momentFin;
+
     this.enregistrement = true;
     this.authService.ajusterSolde(this.agentEnAjustement.idAgent, this.ajustement).subscribe({
       next: () => {
@@ -172,5 +252,93 @@ export class Regularisation implements OnInit {
       }
     });
   }
- 
+
+  calculerJoursPris() {
+    if (!this.dateDebut || !this.dateFin) { this.ajustement.nbJourPrisDeductible = 0; return; }
+    const debut = new Date(this.dateDebut);
+    const fin = new Date(this.dateFin);
+    if (fin < debut) { this.ajustement.nbJourPrisDeductible = 0; return; }
+
+    let compteur = 0;
+    const jour = new Date(debut);
+    while (jour <= fin) {
+      const d = jour.getDay(); // 0 = dimanche, 6 = samedi
+      if (d !== 0 && d !== 6) compteur++;
+      jour.setDate(jour.getDate() + 1);
+    }
+    if (compteur > 0) {
+      if (debut.getTime() === fin.getTime()) {
+        if (this.momentDebut !== 'JOURNEE' || this.momentFin !== 'JOURNEE') compteur = 0.5;
+      } else {
+        if (this.momentDebut === 'APRES_MIDI') compteur -= 0.5;
+        if (this.momentFin === 'MATIN') compteur -= 0.5;
+      }
+    }
+    this.ajustement.nbJourPrisDeductible = compteur;
+  }
+
+    // ===== HISTORIQUE =====
+  ouvrirHistorique() {
+    this.ongletActif = 'HISTO';
+    this.chargerHistorique();
+  }
+
+  chargerHistorique() {
+    this.authService.getHistoriqueRegularisations().subscribe({
+      next: (data: any[]) => {
+        this.historique = data || [];
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Erreur',
+          detail: 'Impossible de charger l\'historique', life: 4000 });
+      }
+    });
+  }
+
+  get historiqueFiltre(): any[] {
+    if (!this.rechercheHisto || !this.rechercheHisto.trim()) return this.historique;
+    const q = this.rechercheHisto.toLowerCase().trim();
+    return this.historique.filter(r => {
+      const cible = `${r.prenom || ''} ${r.nom || ''} ${r.matricule || ''}`.toLowerCase();
+      return cible.includes(q);
+    });
+  }
+
+  // ===== IMPORT RÉGULARISATIONS =====
+  declencherImportRegul() {
+    this.fichierRegul.nativeElement.click();
+  }
+
+  onImportRegulFichier(event: any) {
+    const fichier = event.target.files?.[0];
+    if (!fichier) return;
+
+    const nom = fichier.name.toLowerCase();
+    if (!nom.endsWith('.xlsx') && !nom.endsWith('.xls')) {
+      this.messageService.add({ severity: 'error', summary: 'Format non autorisé',
+        detail: 'Seuls les fichiers Excel (.xlsx) sont autorisés.', life: 5000 });
+      event.target.value = '';
+      return;
+    }
+
+    this.authService.importerRegularisations(fichier).subscribe({
+      next: (res: any) => {
+        this.resultatImport = res;
+        this.resultatImportVisible = true;
+        // Recharger les soldes si des régularisations ont été créées
+        if (res.crees > 0) {
+          this.chargerSoldes();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'Échec de l\'import',
+          detail: (err.error && typeof err.error === 'string') ? err.error : 'Import impossible', life: 6000 });
+      }
+    });
+    event.target.value = '';
+  }
+
+
 }

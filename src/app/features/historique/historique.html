@@ -11,21 +11,24 @@
   </div>
 
   <div class="filtre-bas">
-    <p-select [(ngModel)]="filtreStatut" [options]="statutsFiltre" optionLabel="label" optionValue="value"
-      placeholder="Statut" [showClear]="true" styleClass="filtre-select"></p-select>
+        
 
-    @if (directionsDispo.length > 0) {
-      <p-select [(ngModel)]="filtreDirection" [options]="directionsDispo"
-        placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+    @if (droits.peutToutConsulter()) {
+      @if (directionsDispo.length > 0) {
+        <p-select [(ngModel)]="filtreDirection" [options]="directionsDispo"
+          placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select"></p-select>
+      }
+      <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
+        placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
     }
-        <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
-      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select"></p-select>
+
     <p-select [(ngModel)]="filtreSexe" [options]="sexes" optionLabel="label" optionValue="value"
       placeholder="Sexe" [showClear]="true" styleClass="filtre-select"></p-select>
 
-    <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
-      placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select"></p-select>
-
+    @if (droits.peutToutConsulter()) {
+      <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
+        placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select"></p-select>
+    }
     <div class="filtre-date">
       <label>Du</label>
       <input type="date" [(ngModel)]="dateDebutFiltre" />
@@ -44,14 +47,36 @@
 <!-- En-tête liste + compteur + export -->
 <div class="liste-header">
   <span class="liste-compteur">{{ demandes.length }} demande(s)</span>
-  <p-button label="Export Excel" icon="pi pi-file-excel" severity="success"
-            (onClick)="exporter()"></p-button>
+  @if (droits.estAdmin()) {
+    <p-button label="Export Excel" icon="pi pi-file-excel" severity="success"
+              (onClick)="exporter()"></p-button>
+  }
 </div>
 
+<!-- ===== ONGLETS PAR STATUT ===== -->
+<div class="onglets-statut">
+  <button class="onglet" [class.actif]="ongletStatut === ''" (click)="changerOnglet('')">
+    Tous <span class="badge-nb">{{ compterParStatut('') }}</span>
+  </button>
+  <button class="onglet" [class.actif]="ongletStatut === 'EN_ATTENTE'" (click)="changerOnglet('EN_ATTENTE')">
+    En attente <span class="badge-nb">{{ compterParStatut('EN_ATTENTE') }}</span>
+  </button>
+  <button class="onglet" [class.actif]="ongletStatut === 'EN_COURS'" (click)="changerOnglet('EN_COURS')">
+    En cours <span class="badge-nb">{{ compterParStatut('EN_COURS') }}</span>
+  </button>
+  <button class="onglet" [class.actif]="ongletStatut === 'VALIDEE'" (click)="changerOnglet('VALIDEE')">
+    Validé <span class="badge-nb">{{ compterParStatut('VALIDEE') }}</span>
+  </button>
+  <button class="onglet" [class.actif]="ongletStatut === 'REFUSEE'" (click)="changerOnglet('REFUSEE')">
+    Refusé <span class="badge-nb">{{ compterParStatut('REFUSEE') }}</span>
+  </button>
+</div>
 <!-- ===== TABLEAU ===== -->
 <div class="table-card">
-  <p-table
+   <p-table
     [value]="demandesFiltrees"
+    [(selection)]="demandesSelectionnees"
+    dataKey="id"
     [paginator]="true"
     [rows]="10"
     [rowsPerPageOptions]="[5, 10, 25, 50]"
@@ -62,6 +87,7 @@
 
    <ng-template pTemplate="header">
       <tr>
+        <th style="width: 3rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
         <th pSortableColumn="nomAgent">Agent <p-sortIcon field="nomAgent"></p-sortIcon></th>
         <th pSortableColumn="nomDemandeur">Demandeur <p-sortIcon field="nomDemandeur"></p-sortIcon></th>
         <th pSortableColumn="directionAgent">Direction <p-sortIcon field="directionAgent"></p-sortIcon></th>
@@ -77,6 +103,7 @@
 
     <ng-template pTemplate="body" let-d>
       <tr>
+        <td><p-tableCheckbox [value]="d"></p-tableCheckbox></td>
         <td>
           <div class="cell-agent">
             <div class="avatar">{{ initiales(d) }}</div>
@@ -236,5 +263,21 @@
       </div>
 
     </div>
+          <!-- Documents -->
+      <div class="detail-section">
+        <div class="detail-section-titre">Documents</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <p-button label="Télécharger la permission" icon="pi pi-file-pdf"
+            [outlined]="true" (onClick)="telechargerPermission(demandeDetail)"></p-button>
+
+          @if (demandeDetail.justificatif) {
+            <p-button label="Voir le justificatif" icon="pi pi-paperclip"
+              severity="secondary" [outlined]="true"
+              (onClick)="voirJustificatif(demandeDetail)"></p-button>
+          } @else {
+            <span style="color:#999; font-size:.85rem; align-self:center;">Aucun justificatif</span>
+          }
+        </div>
+      </div>
   }
 </p-dialog>

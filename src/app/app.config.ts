@@ -18,7 +18,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     provideHttpClient(withInterceptors([authInterceptor])),
-    { provide: LOCALE_ID, useValue: 'fr' }, // ← locale française
+
+{ provide: LOCALE_ID, useValue: 'fr' }, // ← locale française
     providePrimeNG({
       theme: { preset: Aura },
       translation: {

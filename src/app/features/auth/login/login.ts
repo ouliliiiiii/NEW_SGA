@@ -52,11 +52,13 @@ export class Login {
 
     // ...mais on l'envoie comme "login" au backend (qui attend ce nom précis)
     this.authService.login(loginValue, motDePasseValue).subscribe({
-     next: (reponse) => {
-      // Sauvegarder l'utilisateur connecté pour le header
-      localStorage.setItem('utilisateur', JSON.stringify(reponse));
-      this.router.navigate(['/accueil']);
-    },
+      next: (reponse: any) => {
+        // Sauvegarder l'utilisateur connecté pour le header
+        localStorage.setItem('utilisateur', JSON.stringify(reponse));
+        // Sauvegarder le token JWT pour l'authentification des requêtes
+        localStorage.setItem('token', reponse.token);
+        this.router.navigate(['/accueil']);
+      },
       error: (erreur) => {
         console.log('Erreur de connexion', erreur);
         this.messageErreur = erreur.error || 'Une erreur est survenue';

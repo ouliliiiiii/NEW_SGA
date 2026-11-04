@@ -52,10 +52,9 @@
     </div>
     <div class="submenu" [class.open]="menuAbsencesOuvert">
       <div class="sub-item" routerLink="/gestion_absences/nouvelle-demande">Nouvelle demande</div>
-      <!-- Historique : validateurs seulement -->
-      @if (droits.peutVoirHistorique()) {
+      
         <div class="sub-item" routerLink="/historique">Historique</div>
-      }
+      
       <div class="sub-item" routerLink="/gestion_absences/mes-demandes">Mes demandes</div>
     </div>
 

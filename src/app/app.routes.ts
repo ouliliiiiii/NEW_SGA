@@ -16,14 +16,16 @@ import { Regularisation } from './features/regularisation/regularisation';
 import { Historique } from './features/historique/historique';
 import { Dashboard } from './features/dashboard/dashboard';
 
-
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
     { path: 'login', component: Login },
     { path: 'mot-de-passe-oublie', component: MotDePasseOublie },
-       { path: '',
+    {
+        path: '',
         component: MainLayout,
+        canActivate: [authGuard],   // ← protège TOUTES les pages enfants d'un coup
         children: [
             { path: '', redirectTo: 'accueil', pathMatch: 'full' },
             { path: 'accueil', component: Accueil },
@@ -34,12 +36,11 @@ export const routes: Routes = [
             { path: 'gestion_absences/mes-demandes', component: MesDemandes },
             { path: 'employes', component: Employes },
             { path: 'profil', component: Profil },
-             { path: 'regularisation', component: Regularisation },
+            { path: 'regularisation', component: Regularisation },
             { path: 'employes/:id', component: DetailEmploye },
             { path: 'validation', component: Validation },
-             { path: 'historique', component: Historique },
-             { path: 'dashboard', component: Dashboard },
-            
-            ]
-        }
-    ];
+            { path: 'historique', component: Historique },
+            { path: 'dashboard', component: Dashboard },
+        ]
+    }
+];

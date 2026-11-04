@@ -57,7 +57,21 @@
           <p-select formControlName="momentFin" [options]="moments" optionLabel="label" optionValue="value" class="w-full" (onChange)="calculerApercu()"></p-select>
         </div>
       </div>
-
+   @if (echusALaDate !== null && echusALaDate <= 0) {
+  <div style="background:#fbeaea;border-radius:8px;padding:12px 16px;margin-top:12px;color:#C0392B;">
+    ⚠ À la date de début choisie, cet agent n'aura pas encore de congés échus disponibles.
+  </div>
+}
+@if (echusALaDate !== null && echusALaDate > 0 && apercuJours !== null && apercuJours > echusALaDate) {
+  <div style="background:#fbeaea;border-radius:8px;padding:12px 16px;margin-top:12px;color:#C0392B;">
+    ⚠ La durée demandée ({{ apercuJours }} jour(s)) dépasse les congés échus disponibles à cette date ({{ echusALaDate }} jour(s)).
+  </div>
+}
+@if (echusALaDate !== null && echusALaDate > 0 && (apercuJours === null || apercuJours <= echusALaDate)) {
+  <div style="background:#e8f3e9;border-radius:8px;padding:12px 16px;margin-top:12px;color:#2E7D32;">
+    ✓ À la date de début choisie, {{ echusALaDate }} jour(s) de congés échus seront disponibles.
+  </div>
+}
       <!-- Message d'erreur dates -->
       @if (erreurDates) {
         <div class="erreur-dates">
@@ -65,13 +79,7 @@
         </div>
       }
 
-      <!-- Alerte congés échus insuffisants (déductible) -->
-      @if (echusInsuffisants) {
-        <div class="alerte-echus">
-          <i class="pi pi-exclamation-triangle"></i>
-          {{ messageEchus }}
-        </div>
-      }
+    
 
       <!-- Aperçu durée dans le formulaire -->
       @if (apercuJours !== null) {

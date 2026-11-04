@@ -554,3 +554,27 @@
   margin-top: 16px;
   text-align: right;
 }
+
+:host ::ng-deep {
+  // Champs texte invalides et touchés → bordure rouge
+  input.ng-invalid.ng-touched,
+  textarea.ng-invalid.ng-touched,
+  .p-inputtext.ng-invalid.ng-touched {
+    border: 1.5px solid #d33 !important;
+    border-radius: 6px;
+  }
+
+  // Selects (p-select) invalides
+  p-select.ng-invalid.ng-touched .p-select,
+  .p-select.ng-invalid.ng-touched {
+    border: 1.5px solid #d33 !important;
+    border-radius: 6px;
+  }
+
+  // Datepickers invalides
+  p-datepicker.ng-invalid.ng-touched .p-inputtext,
+  .p-datepicker.ng-invalid.ng-touched .p-inputtext {
+    border: 1.5px solid #d33 !important;
+    border-radius: 6px;
+  }
+}

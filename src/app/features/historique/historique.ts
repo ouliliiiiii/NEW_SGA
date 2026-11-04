@@ -9,6 +9,7 @@ import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-historique',
@@ -60,11 +61,14 @@ export class Historique implements OnInit {
   etapesCircuit: any[] = [];
   chargementEtapes = false;
 
+  demandesSelectionnees: any[] = [];
+
   constructor(
     private authService: Auth,
     private messageService: MessageService,
     private cdr: ChangeDetectorRef,
-    public droits: Droits
+    public droits: Droits,
+    private http: HttpClient
   ) {}
 
   ngOnInit() {
@@ -213,24 +217,83 @@ export class Historique implements OnInit {
 
   // === EXPORT EXCEL (respecte les filtres) ===
   exporter() {
-    const ids = this.demandesFiltrees.map(d => d.id);
-    if (ids.length === 0) {
-      this.messageService.add({ severity: 'warn', summary: 'Rien à exporter', detail: 'Aucune demande ne correspond aux filtres', life: 4000 });
-      return;
-    }
-    this.authService.exporterHistoriqueExcel(ids).subscribe({
+  const ids = this.demandesSelectionnees.map(d => d.id);
+  if (ids.length === 0) {
+    this.messageService.add({ severity: 'warn', summary: 'Aucune sélection',
+      detail: 'Sélectionnez au moins une demande', life: 4000 });
+    return;
+  }
+  this.authService.exporterDemandesZip(ids).subscribe({
+    next: (blob: Blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'export_demandes.zip'; a.click();
+      window.URL.revokeObjectURL(url);
+    },
+    error: () => this.messageService.add({ severity: 'error', summary: 'Erreur',
+      detail: 'Échec de l\'export', life: 4000 })
+  });
+}
+
+
+ongletStatut: string = '';   // '' = Tous
+
+changerOnglet(statut: string) {
+  this.ongletStatut = statut;
+  this.filtreStatut = statut;   // ← synchronise avec ton filtre existant
+}
+
+compterParStatut(statut: string): number {
+  // Compte sur les demandes filtrées par les AUTRES filtres (hors statut)
+  const base = this.demandes.filter(d => this.passeAutresFiltres(d));
+  if (!statut) return base.length;
+  return base.filter(d => d.statut === statut).length;
+}
+
+// Applique tous les filtres SAUF le statut (pour les compteurs des onglets)
+passeAutresFiltres(d: any): boolean {
+  if (this.recherche && this.recherche.trim()) {
+    const q = this.recherche.toLowerCase().trim();
+    const cible = `${d.prenomAgent || ''} ${d.nomAgent || ''} ${d.matriculeAgent || ''}`.toLowerCase();
+    if (!cible.includes(q)) return false;
+  }
+  if (this.filtreDirection && d.directionAgent !== this.filtreDirection) return false;
+  if (this.filtreDivision && d.divisionAgent !== this.filtreDivision) return false;
+  if (this.filtreSexe && d.sexeAgent !== this.filtreSexe) return false;
+  if (this.filtreLieu && d.typeLieuAgent !== this.filtreLieu) return false;
+  if (this.dateDebutFiltre && d.dateDebut < this.dateDebutFiltre) return false;
+  if (this.dateFinFiltre && d.dateFin > this.dateFinFiltre) return false;
+  return true;
+}
+
+// Télécharger la permission (côté admin : peut personnaliser le titre)
+telechargerPermission(demande: any) {
+  // L'admin peut saisir un titre personnalisé (optionnel)
+  const titre = prompt('Titre de la permission (laisser vide pour le titre par défaut) :', '');
+  this.authService.telechargerPermission(demande.id, titre || undefined).subscribe({
+    next: (blob: Blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `permission_${demande.id}.pdf`; a.click();
+      window.URL.revokeObjectURL(url);
+    },
+    error: () => this.messageService.add({ severity: 'error', summary: 'Erreur',
+      detail: 'Impossible de générer la permission', life: 4000 })
+  });
+}
+
+// Voir le justificatif (ouvre dans un nouvel onglet)
+voirJustificatif(demande: any) {
+  this.http.get(this.authService.getUrlJustificatif(demande.id), { responseType: 'blob' })
+    .subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'historique_demandes.xlsx';
-        a.click();
-        window.URL.revokeObjectURL(url);
-        this.messageService.add({ severity: 'success', summary: 'Export', detail: 'Fichier Excel généré', life: 3000 });
+        window.open(url, '_blank');
       },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de l\'export Excel', life: 4000 });
-      }
+      error: () => this.messageService.add({ severity: 'error', summary: 'Erreur',
+        detail: 'Impossible d\'ouvrir le justificatif', life: 4000 })
     });
-  }
+}
+ 
+
 }

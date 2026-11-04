@@ -22,21 +22,31 @@
 <!-- ===== BARRE DE FILTRAGE ===== -->
 <div class="filtre-card">
     <div class="filtre-haut">
-      <div class="filtre-recherche">
-        <i class="pi pi-search"></i>
-        <input type="text" [(ngModel)]="recherche" (ngModelChange)="appliquerFiltres()"
-              placeholder="Nom, prénom, matricule…" />
-       </div>
+     <div class="filtre-recherche">
+  <p-autoComplete
+    [(ngModel)]="employesSelectionnes"
+    [suggestions]="suggestions"
+    (completeMethod)="rechercherEmployes($event)"
+    field="label"
+    [multiple]="true"
+    placeholder="Nom, prénom ou matricule…"
+    (onSelect)="appliquerFiltres()"
+    (onUnselect)="appliquerFiltres()"
+    styleClass="w-full">
+  </p-autoComplete>
+</div>
     </div>
   <div class="filtre-bas mt-2">
-    <p-select [(ngModel)]="filtreSexe" [options]="sexes" optionLabel="label" optionValue="value"
+       <p-select [(ngModel)]="filtreSexe" [options]="sexes" optionLabel="label" optionValue="value"
       placeholder="Sexe" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
 
-    <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="libelle"
-      placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+    @if (droits.peutToutConsulter()) {
+      <p-select [(ngModel)]="filtreDirection" [options]="directions" optionLabel="libelle" optionValue="libelle"
+        placeholder="Direction & Cellule" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
 
-    <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
-      placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+      <p-select [(ngModel)]="filtreDivision" [options]="unites" optionLabel="libelle" optionValue="libelle"
+        placeholder="Division & CSR" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+    }
 
     <p-select [(ngModel)]="filtreType" [options]="typesConge" optionLabel="libelle" optionValue="libelle"
       placeholder="Type de congé" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
@@ -44,9 +54,10 @@
     <p-select [(ngModel)]="filtreStatut" [options]="statutsFiltre" optionLabel="label" optionValue="value"
       placeholder="Statut" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
 
-    <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
-      placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
-
+    @if (droits.peutToutConsulter()) {
+      <p-select [(ngModel)]="filtreLieu" [options]="optionsLieu" optionLabel="label" optionValue="value"
+        placeholder="Siège / Région" [showClear]="true" styleClass="filtre-select" (onChange)="appliquerFiltres()"></p-select>
+    }
     <div class="filtre-date">
       <label>Du</label>
       <input type="date" [(ngModel)]="dateDebutFiltre" (change)="appliquerFiltres()" />
@@ -76,20 +87,35 @@
   </div>
 } @else {
   <div class="graphiques-grille">
-    <div class="graph-card">
-      <div class="graph-zone"><p-chart type="doughnut" [data]="chartStatut" [options]="optionsDonut"></p-chart></div>
-    </div>
 
+     <div class="graph-card graph-large">
+      <div class="graph-zone" style="height: 180px"><p-chart type="line" [data]="chartMensuel" [options]="optionsCourbe"></p-chart></div>
+    </div>
     <div class="graph-card">
-      <div class="graph-zone"><p-chart type="bar" [data]="chartType" [options]="optionsBarres"></p-chart></div>
+      <div class="graph-zone" style="height: 300px"><p-chart type="doughnut" [data]="chartStatut" [options]="optionsDonut"></p-chart></div>
+    </div>
+     <!-- ② Siège vs Région -->
+    <div class="graph-card">
+      <div class="graph-zone" style="height: 300px"><p-chart type="doughnut" [data]="chartLieu" [options]="optionsDonut"></p-chart></div>
     </div>
 
     <div class="graph-card graph-large">
-      <div class="graph-zone"><p-chart type="line" [data]="chartMensuel" [options]="optionsCourbe"></p-chart></div>
+      <div class="graph-zone" [style.height]="hauteurBarres(chartDirection)"><p-chart type="bar" [data]="chartDirection" [options]="optionsBarresHorizontales"></p-chart></div>
     </div>
 
     <div class="graph-card">
-      <div class="graph-zone"><p-chart type="bar" [data]="chartSexe" [options]="optionsBarresHorizontales"></p-chart></div>
+      <div class="graph-zone" [style.height]="hauteurBarres(chartType)"><p-chart type="bar" [data]="chartType" [options]="optionsBarres"></p-chart></div>
     </div>
+
+   
+
+    <div class="graph-card">
+      <div class="graph-zone" [style.height]="hauteurBarres(chartSexe)"><p-chart type="bar" [data]="chartSexe" [options]="optionsBarresHorizontales"></p-chart></div>
+    </div>
+
+        <!-- ① Demandes par direction/cellule (barres horizontales triées) -->
+    
+
+   
   </div>
 }

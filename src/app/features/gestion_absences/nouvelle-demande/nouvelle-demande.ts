@@ -34,6 +34,7 @@ export class NouvelleDemande implements OnInit {
   typesConge: any[] = [];
   typesFiltres: any[] = [];
   joursFeries: any[] = [];
+  echusALaDate: number | null = null;
 
   typeSelectionne: any = null;
   apercuJours: number | null = null;
@@ -110,7 +111,7 @@ export class NouvelleDemande implements OnInit {
       liste.sort((a: any, b: any) => {
         const nomA = `${a.prenom} ${a.nom}`.toLowerCase();
         const nomB = `${b.prenom} ${b.nom}`.toLowerCase();
-        
+
         return nomA.localeCompare(nomB);
       });
 
@@ -122,7 +123,13 @@ export class NouvelleDemande implements OnInit {
       this.cdr.detectChanges();
     });
 
-    this.authService.getTypesConge().subscribe(d => { this.typesConge = d; this.cdr.detectChanges(); });
+    this.authService.getTypesConge().subscribe(d => {
+      this.typesConge = d;
+      // Si une catégorie est déjà choisie, (re)jouer l'auto-sélection du type
+      // maintenant que les types sont chargés (évite idTypeConge = null).
+      this.appliquerTypeSelonCategorie();
+      this.cdr.detectChanges();
+    });
     this.authService.getJoursFeries().subscribe(d => { this.joursFeries = d; this.cdr.detectChanges(); });
 
     // Quand on choisit un agent, on charge son solde (pour la règle des échus)
@@ -144,26 +151,10 @@ export class NouvelleDemande implements OnInit {
       this.cdr.detectChanges();
     });
 
-    this.demandeForm.get('categorie')!.valueChanges.subscribe((cat) => {
-      this.typesFiltres = this.typesConge.filter(t => t.categorie === cat);
-      this.demandeForm.get('idTypeConge')!.reset();
+    this.demandeForm.get('categorie')!.valueChanges.subscribe(() => {
+      this.demandeForm.get('idTypeConge')!.reset(null, { emitEvent: false });
       this.typeSelectionne = null;
-
-      // Le champ Type ne s'affiche que pour NON_DEDUCTIBLE (plusieurs types).
-      // Pour DEDUCTIBLE et SANS_SOLDE, il n'y a qu'un type -> auto-sélection.
-      if (cat === 'NON_DEDUCTIBLE') {
-        this.afficherChampType = true;
-        this.demandeForm.get('idTypeConge')!.enable();
-      } else {
-        this.afficherChampType = false;
-        if (this.typesFiltres.length > 0) {
-          const unique = this.typesFiltres[0];
-          this.demandeForm.get('idTypeConge')!.setValue(unique.id);
-          this.typeSelectionne = unique;
-        }
-        this.demandeForm.get('idTypeConge')!.disable();
-      }
-
+      this.appliquerTypeSelonCategorie();
       this.calculerApercu();
       this.appliquerBlocageDates();
       this.cdr.detectChanges();
@@ -183,9 +174,64 @@ export class NouvelleDemande implements OnInit {
       this.calculerApercu();
     });
 
+        this.demandeForm.get('dateDebut')!.valueChanges.subscribe((date) => {
+      const idAgent = this.demandeForm.get('idAgent')?.value;
+      if (idAgent && date && this.estDeductible) {
+        // Formater la date en AAAA-MM-JJ
+        const d = new Date(date);
+        const dateStr = d.toISOString().split('T')[0];
+        this.authService.getEchusADate(idAgent, dateStr).subscribe({
+          next: (res) => {
+            this.echusALaDate = res.echus;
+            this.cdr.detectChanges();
+          },
+          error: () => { this.echusALaDate = null; }
+        });
+      } else {
+        this.echusALaDate = null;
+      }
+    });
+
     this.demandeForm.get('dateFin')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentDebut')!.valueChanges.subscribe(() => this.calculerApercu());
     this.demandeForm.get('momentFin')!.valueChanges.subscribe(() => this.calculerApercu());
+  }
+
+  // Filtre les types selon la catégorie choisie, et auto-sélectionne le type
+  // quand il n'y en a qu'un (DEDUCTIBLE / SANS_SOLDE). Peut être rappelée à tout
+  // moment (au chargement des types, ou au changement de catégorie).
+  appliquerTypeSelonCategorie() {
+    const cat = this.demandeForm.get('categorie')!.value;
+    if (!cat) { this.typesFiltres = []; return; }
+
+    this.typesFiltres = this.typesConge.filter(t => t.categorie === cat);
+
+    const ctrlType = this.demandeForm.get('idTypeConge')!;
+
+    if (cat === 'NON_DEDUCTIBLE') {
+      // Plusieurs types possibles -> l'utilisateur choisit
+      this.afficherChampType = true;
+      ctrlType.enable({ emitEvent: false });
+    } else {
+      // DEDUCTIBLE ou SANS_SOLDE -> un seul type, auto-sélection
+      this.afficherChampType = false;
+      if (this.typesFiltres.length > 0) {
+        const unique = this.typesFiltres[0];
+        ctrlType.setValue(unique.id, { emitEvent: false });
+        this.typeSelectionne = unique;
+      } else {
+        // Sécurité : aucun type pour cette catégorie -> on prévient l'utilisateur
+        ctrlType.setValue(null, { emitEvent: false });
+        this.typeSelectionne = null;
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Type de congé manquant',
+          detail: 'Aucun type de congé n\'est configuré pour cette catégorie. Contactez l\'administrateur.',
+          life: 6000
+        });
+      }
+      ctrlType.disable({ emitEvent: false });
+    }
   }
 
   // Désactive les champs de date si l'agent n'a aucun congé échu (déductible),
@@ -301,17 +347,20 @@ export class NouvelleDemande implements OnInit {
     return this.demandeForm.value.categorie === 'DEDUCTIBLE';
   }
 
-  // Cas ABSOLU : déductible + zéro échu -> on bloque la saisie des dates
+  // Le blocage se fait maintenant à la date de début (via echusALaDate / echusInsuffisants).
+  // On ne bloque plus les champs de date à l'avance.
   get aucunEchus(): boolean {
-    return this.estDeductible && this.soldeAgentChoisi != null && this.echusDisponibles <= 0;
+    return false;
   }
-
-  // Blocage : congé déductible mais échus insuffisants
+   // Blocage : congé déductible mais échus insuffisants À LA DATE DE DÉBUT choisie
   get echusInsuffisants(): boolean {
     if (!this.estDeductible) return false;
-    if (!this.soldeAgentChoisi) return false;
-    if (this.echusDisponibles <= 0) return true;
-    if (this.apercuJours != null && this.apercuJours > this.echusDisponibles) return true;
+    // Tant que la date de début n'est pas choisie, on ne bloque pas
+    if (this.echusALaDate === null) return false;
+    // Pas de congés échus disponibles à la date de début
+    if (this.echusALaDate <= 0) return true;
+    // La durée demandée dépasse les échus disponibles à la date de début
+    if (this.apercuJours != null && this.apercuJours > this.echusALaDate) return true;
     return false;
   }
 
@@ -349,6 +398,11 @@ export class NouvelleDemande implements OnInit {
     }
     if (this.erreurDates) {
       this.messageService.add({ severity: 'warn', summary: 'Dates invalides', detail: this.erreurDates, life: 4000 });
+      return;
+    }
+    // Sécurité : type de congé bien sélectionné (évite idTypeConge = null côté backend)
+    if (!this.demandeForm.getRawValue().idTypeConge) {
+      this.messageService.add({ severity: 'warn', summary: 'Type de congé manquant', detail: 'Aucun type de congé n\'est sélectionné pour cette catégorie.', life: 5000 });
       return;
     }
     // Règle des congés échus (déductible)

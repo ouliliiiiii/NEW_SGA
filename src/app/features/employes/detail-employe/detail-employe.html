@@ -58,13 +58,9 @@
             <span class="solde-valeur">{{ solde.nbCongesAcquis || 0 }}</span>
             <span class="solde-label">Congés acquis</span>
           </div>
-          <div class="solde-item">
-            <span class="solde-valeur">{{ solde.nbJourPrisDeductible || 0 }}</span>
-            <span class="solde-label">Congés pris</span>
-          </div>
-          <div class="solde-item solde-item-vert">
-            <span class="solde-valeur">{{ solde.nbCongesReliquat || 0 }}</span>
-            <span class="solde-label">Reliquat</span>
+            <div class="solde-item solde-item-or">
+            <span class="solde-valeur">{{ solde.nbCongesSupplementaire || 0 }}</span>
+            <span class="solde-label">Supplémentaires</span>
           </div>
           <div class="solde-item">
             <span class="solde-valeur">{{ solde.nbCongesEchus || 0 }}</span>
@@ -74,10 +70,16 @@
             <span class="solde-valeur">{{ solde.nbCongesEncours || 0 }}</span>
             <span class="solde-label">En cours</span>
           </div>
-          <div class="solde-item solde-item-or">
-            <span class="solde-valeur">{{ solde.nbCongesSupplementaire || 0 }}</span>
-            <span class="solde-label">Supplémentaires</span>
+          <div class="solde-item">
+            <span class="solde-valeur">{{ solde.nbJourPrisDeductible || 0 }}</span>
+            <span class="solde-label">Congés pris</span>
           </div>
+          <div class="solde-item solde-item-vert">
+            <span class="solde-valeur">{{ solde.nbCongesReliquat || 0 }}</span>
+            <span class="solde-label">Reliquat</span>
+          </div>   
+          
+       
         </div>
       }
     </div>
@@ -154,6 +156,12 @@
       <span class="info-label">Date d'entrée en service</span>
       <span class="info-value">
         {{ employe.dateEmbauche ? (employe.dateEmbauche | date:'dd/MM/yyyy') : '—' }}
+      </span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Date fin de  service</span>
+      <span class="info-value">
+        {{ employe.dateFinContrat ? (employe.dateFinContrat | date:'dd/MM/yyyy') : '—' }}
       </span>
     </div>
     <div class="info-item">
