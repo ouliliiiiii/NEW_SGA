@@ -70,12 +70,13 @@
           </div>
 
           <!-- Bouton connexion -->
+                    <!-- Bouton connexion -->
           <p-button
             type="submit"
-            label="Se connecter"
-            [disabled]="loginForm.invalid"
+            [label]="chargement ? 'Connexion en cours...' : 'Se connecter'"
+            [icon]="chargement ? 'pi pi-spin pi-spinner' : ''"
+            [disabled]="chargement || loginForm.invalid"
             styleClass="w-full login-btn"/>
-
         </form>
 
 

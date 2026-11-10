@@ -12,65 +12,78 @@
   <!-- NAVIGATION -->
   <nav class="nav">
 
-    <div class="nav-item" routerLink="/accueil">
-      <div class="nav-left"> <i class="pi pi-home nav-icon"></i> Accueil</div>
-    </div>
+    <!-- ====================== MENU SUPERADMIN ====================== -->
+    @if (droits.estSuperAdmin()) {
 
-    <!-- Tableau de bord : validateurs seulement -->
-    @if (droits.peutVoirTableauDeBord()) {
-      <div class="nav-item" routerLink="/dashboard">
-        <div class="nav-left"> <i class="pi pi-chart-bar nav-icon"></i> Tableau de bord</div>
+      <div class="nav-item" routerLink="/attribution-roles">
+        <div class="nav-left"> <i class="pi pi-shield nav-icon"></i> Attribution des rôles</div>
       </div>
-    }
 
-    <div class="nav-item" routerLink="/employes">
-       <div class="nav-left"> <i class="pi pi-users nav-icon"></i> Employés</div>
-    </div>
+      <div class="nav-item" routerLink="/journal">
+        <div class="nav-left"> <i class="pi pi-history nav-icon"></i> Journal d'activité</div>
+      </div>
 
-    <!-- Validation : validateurs seulement -->
-    @if (droits.peutVoirValidation()) {
-      <div class="nav-item" routerLink="/validation">
-        <div class="nav-left">
-          <i class="pi pi-check-circle nav-icon"></i> Validation
+    } @else {
+    <!-- ====================== MENUS MÉTIER (tout le monde sauf superadmin) ====================== -->
+
+      <div class="nav-item" routerLink="/accueil">
+        <div class="nav-left"> <i class="pi pi-home nav-icon"></i> Accueil</div>
+      </div>
+
+      <!-- Tableau de bord : validateurs seulement -->
+      @if (droits.peutVoirTableauDeBord()) {
+        <div class="nav-item" routerLink="/dashboard">
+          <div class="nav-left"> <i class="pi pi-chart-bar nav-icon"></i> Tableau de bord</div>
         </div>
-      </div>
-    }
+      }
 
-    <!-- Régularisation : ADMIN seulement -->
-    @if (droits.peutVoirRegularisation()) {
-      <div class="nav-item" routerLink="/regularisation">
-        <div class="nav-left"> <i class="pi pi-refresh nav-icon"></i> Régularisation</div>
+      <div class="nav-item" routerLink="/employes">
+        <div class="nav-left"> <i class="pi pi-users nav-icon"></i> Employés</div>
       </div>
-    }
 
-    <!-- GESTION DES ABSENCES (menu déroulant) -->
-    <div class="nav-item" (click)="toggleAbsences()">
-      <div class="nav-left">
-        <i class="pi pi-calendar nav-icon"></i> Gestion des absences
+      <!-- Validation : validateurs seulement -->
+      @if (droits.peutVoirValidation()) {
+        <div class="nav-item" routerLink="/validation">
+          <div class="nav-left">
+            <i class="pi pi-check-circle nav-icon"></i> Validation
+          </div>
+        </div>
+      }
+
+      <!-- Régularisation : ADMIN seulement -->
+      @if (droits.peutVoirRegularisation()) {
+        <div class="nav-item" routerLink="/regularisation">
+          <div class="nav-left"> <i class="pi pi-refresh nav-icon"></i> Régularisation</div>
+        </div>
+      }
+
+      <!-- GESTION DES ABSENCES (menu déroulant) -->
+      <div class="nav-item" (click)="toggleAbsences()">
+        <div class="nav-left">
+          <i class="pi pi-calendar nav-icon"></i> Gestion des absences
+        </div>
+        <i class="pi nav-arrow" [class.pi-chevron-down]="menuAbsencesOuvert" [class.pi-chevron-right]="!menuAbsencesOuvert"></i>
       </div>
-      <i class="pi nav-arrow" [class.pi-chevron-down]="menuAbsencesOuvert" [class.pi-chevron-right]="!menuAbsencesOuvert"></i>
-    </div>
-    <div class="submenu" [class.open]="menuAbsencesOuvert">
-      <div class="sub-item" routerLink="/gestion_absences/nouvelle-demande">Nouvelle demande</div>
-      
+      <div class="submenu" [class.open]="menuAbsencesOuvert">
+        <div class="sub-item" routerLink="/gestion_absences/nouvelle-demande">Nouvelle demande</div>
         <div class="sub-item" routerLink="/historique">Historique</div>
-      
-      <div class="sub-item" routerLink="/gestion_absences/mes-demandes">Mes demandes</div>
-    </div>
-
-    <!-- PARAMÉTRAGES : visible par tous (les actions sont restreintes dans les pages) -->
-    <div class="nav-item" (click)="toggleParametrages()">
-      <div class="nav-left">
-        <i class="pi pi-cog nav-icon"></i> Paramétrages
+        <div class="sub-item" routerLink="/gestion_absences/mes-demandes">Mes demandes</div>
       </div>
-      <i class="pi nav-arrow" [class.pi-chevron-down]="menuParametragesOuvert" [class.pi-chevron-right]="!menuParametragesOuvert"></i>
-    </div>
-    <div class="submenu" [class.open]="menuParametragesOuvert">
-      <div class="sub-item" routerLink="/parametrages/types-conges">Types de congés</div>
-      <div class="sub-item" routerLink="/parametrages/jours-feries">Jours fériés</div>
-      <div class="sub-item" routerLink="/parametrages/structure">Structure</div>
-      
-    </div>
+
+      <!-- PARAMÉTRAGES : visible par tous (les actions sont restreintes dans les pages) -->
+      <div class="nav-item" (click)="toggleParametrages()">
+        <div class="nav-left">
+          <i class="pi pi-cog nav-icon"></i> Paramétrages
+        </div>
+        <i class="pi nav-arrow" [class.pi-chevron-down]="menuParametragesOuvert" [class.pi-chevron-right]="!menuParametragesOuvert"></i>
+      </div>
+      <div class="submenu" [class.open]="menuParametragesOuvert">
+        <div class="sub-item" routerLink="/parametrages/types-conges">Types de congés</div>
+        <div class="sub-item" routerLink="/parametrages/jours-feries">Jours fériés</div>
+        <div class="sub-item" routerLink="/parametrages/structure">Structure</div>
+      </div>
+
+    }
 
   </nav>
 

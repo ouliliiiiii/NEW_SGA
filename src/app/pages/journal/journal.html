@@ -1,0 +1,107 @@
+<div class="journal-page">
+
+  <!-- EN-TÊTE -->
+  <div class="jp-header">
+    <h1><i class="pi pi-history"></i> Journal d'activité</h1>
+    <p>Suivi des connexions et des actions des utilisateurs</p>
+  </div>
+
+  <!-- CARTES DE STATS -->
+  <div class="jp-stats">
+    <div class="stat-card c1">
+      <div class="stat-icon"><i class="pi pi-sign-in"></i></div>
+      <div class="stat-info">
+        <div class="stat-val">{{ stats.connexionsAujourdhui }}</div>
+        <div class="stat-lbl">Connexions aujourd'hui</div>
+      </div>
+    </div>
+    <div class="stat-card c2">
+      <div class="stat-icon"><i class="pi pi-bolt"></i></div>
+      <div class="stat-info">
+        <div class="stat-val">{{ stats.actionsAujourdhui }}</div>
+        <div class="stat-lbl">Actions aujourd'hui</div>
+      </div>
+    </div>
+    <div class="stat-card c3">
+      <div class="stat-icon"><i class="pi pi-calendar"></i></div>
+      <div class="stat-info">
+        <div class="stat-val">{{ stats.actionsSemaine }}</div>
+        <div class="stat-lbl">Actions cette semaine</div>
+      </div>
+    </div>
+    <div class="stat-card c4">
+      <div class="stat-icon"><i class="pi pi-database"></i></div>
+      <div class="stat-info">
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-lbl">Total enregistré</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="jp-filtres">
+    <div class="filtre">
+      <label>Utilisateur</label>
+      <p-select [options]="utilisateurs" [(ngModel)]="filtreUtilisateur"
+                optionLabel="login" optionValue="id"
+                placeholder="Tous" [showClear]="true"
+                (onChange)="charger()" styleClass="w-full"></p-select>
+    </div>
+    <div class="filtre">
+      <label>Action</label>
+      <p-select [options]="actions" [(ngModel)]="filtreAction"
+                optionLabel="label" optionValue="value"
+                placeholder="Toutes" [showClear]="true"
+                (onChange)="charger()" styleClass="w-full"></p-select>
+    </div>
+    <div class="filtre">
+      <label>Du</label>
+      <p-datepicker [(ngModel)]="filtreDebut" dateFormat="dd/mm/yy"
+                    [showClear]="true" (onSelect)="charger()"
+                    placeholder="Date début"></p-datepicker>
+    </div>
+    <div class="filtre">
+      <label>Au</label>
+      <p-datepicker [(ngModel)]="filtreFin" dateFormat="dd/mm/yy"
+                    [showClear]="true" (onSelect)="charger()"
+                    placeholder="Date fin"></p-datepicker>
+    </div>
+    <div class="filtre-actions">
+      <button pButton type="button" label="Réinitialiser" icon="pi pi-refresh"
+              class="p-button-outlined" (click)="reinitialiser()"></button>
+    </div>
+  </div>
+
+  <!-- TABLEAU -->
+  <div class="jp-tableau">
+    <p-table [value]="lignes" [paginator]="true" [rows]="15"
+             [rowsPerPageOptions]="[15, 30, 50]" [loading]="chargement"
+             responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Date / Heure</th>
+          <th>Auteur</th>
+          <th>Action</th>
+          <th>Cible</th>
+          <th>Détails</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-l>
+        <tr>
+          <td class="td-date">{{ l.dateHeure | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <div class="td-auteur">{{ l.auteur || l.auteurLogin }}</div>
+            <div class="td-login">{{ l.auteurLogin }}</div>
+          </td>
+          <td><span class="badge" [ngClass]="classeAction(l.action)">{{ libelleAction(l.action) }}</span></td>
+          <td>{{ l.cible || '—' }}</td>
+          <td class="td-details">{{ l.details || '—' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5" class="td-vide">Aucune activité trouvée.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+</div>

@@ -32,6 +32,7 @@ export class Login {
 
   // Message d'erreur à afficher si la connexion échoue
   messageErreur: string = '';
+  chargement = false;
 
   // On garde "email" comme nom de champ dans le formulaire (inchangé)
   loginForm = this.fb.group({
@@ -39,32 +40,32 @@ export class Login {
     motDePasse: ['', Validators.required]
   });
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
-      return;
-    }
-
+    onSubmit() {
+    if (this.loginForm.invalid) return;
     this.messageErreur = '';
+    this.chargement = true;   // ← démarre le loader
 
-    // On récupère la valeur du champ "email"...
     const loginValue = this.loginForm.value.email!;
     const motDePasseValue = this.loginForm.value.motDePasse!;
 
-    // ...mais on l'envoie comme "login" au backend (qui attend ce nom précis)
     this.authService.login(loginValue, motDePasseValue).subscribe({
       next: (reponse: any) => {
-        // Sauvegarder l'utilisateur connecté pour le header
         localStorage.setItem('utilisateur', JSON.stringify(reponse));
-        // Sauvegarder le token JWT pour l'authentification des requêtes
         localStorage.setItem('token', reponse.token);
-        this.router.navigate(['/accueil']);
+        if (reponse.codeProfil === 'SUPERADMIN') {
+          this.router.navigate(['/attribution-roles']);
+        } else {
+          this.router.navigate(['/accueil']);
+        }
       },
       error: (erreur) => {
+        this.chargement = false;   // ← arrête le loader en cas d'erreur
         console.log('Erreur de connexion', erreur);
         this.messageErreur = erreur.error || 'Une erreur est survenue';
       }
     });
   }
+  
   allerMotDePasseOublie() {
   const email = this.loginForm.value.email || '';
   this.router.navigate(['/mot-de-passe-oublie'], { queryParams: { email } });

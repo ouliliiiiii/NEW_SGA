@@ -13,6 +13,7 @@ export class Auth {
 
 
     private apiUrl = '/api';
+    //private apiUrl = 'http://localhost:8080/api'; 
 
   constructor(private http: HttpClient) {}
 
@@ -372,4 +373,42 @@ telechargerPermission(idDemande: number, titre?: string): Observable<Blob> {
 getUrlJustificatif(idDemande: number): string {
   return `${this.apiUrl}/demandes-conge/${idDemande}/justificatif-fichier`;
 }
+
+  // ===== GESTION DES RÔLES (SUPERADMIN) =====
+
+  // Liste des utilisateurs avec leur droit admin
+  getUtilisateursRoles(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/roles/utilisateurs`);
+  }
+
+  // Donner (true) ou retirer (false) le droit d'administration à un utilisateur
+  changerDroitAdmin(idUtilisateur: number, valeur: boolean): Observable<any> {
+    return this.http.put(`${this.apiUrl}/roles/${idUtilisateur}/admin?valeur=${valeur}`,
+      {}, { responseType: 'text' });
+  }
+
+
+    // ============================================================
+  // JOURNAL D'ACTIVITÉ (SUPERADMIN)
+  // ============================================================
+
+  getJournalStats(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/journal/stats`);
+  }
+
+  getJournalActions(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/journal/actions`);
+  }
+
+  getJournal(filtres: { idUtilisateur?: number; action?: string; debut?: string; fin?: string } = {}): Observable<any[]> {
+    let params: any = {};
+    if (filtres.idUtilisateur) params.idUtilisateur = filtres.idUtilisateur;
+    if (filtres.action) params.action = filtres.action;
+    if (filtres.debut) params.debut = filtres.debut;
+    if (filtres.fin) params.fin = filtres.fin;
+    return this.http.get<any[]>(`${this.apiUrl}/journal`, { params });
+  }
+
+  // Liste des utilisateurs (réutilise l'endpoint des rôles) pour le filtre "par auteur"
+ 
 }

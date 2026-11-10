@@ -15,8 +15,10 @@ import { Structure } from './features/parametrages/structure/structure';
 import { Regularisation } from './features/regularisation/regularisation';
 import { Historique } from './features/historique/historique';
 import { Dashboard } from './features/dashboard/dashboard';
+import { AttributionRoles } from './features/attribution-roles/attribution-roles';
 
 import { authGuard } from './core/guards/auth.guard';
+import { Journal } from './pages/journal/journal';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -41,6 +43,8 @@ export const routes: Routes = [
             { path: 'validation', component: Validation },
             { path: 'historique', component: Historique },
             { path: 'dashboard', component: Dashboard },
+            { path: 'attribution-roles', component: AttributionRoles },
+            { path: 'journal', component: Journal },
         ]
     }
 ];

@@ -1,82 +1,60 @@
 import { Injectable } from '@angular/core';
 import { Auth } from './auth';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class Droits {
 
   constructor(private authService: Auth) {}
 
+  private user(): any {
+    return this.authService.getUtilisateurConnecte();
+  }
+
   private codeProfil(): string {
-    const u = this.authService.getUtilisateurConnecte();
+    const u = this.user();
     return u && u.codeProfil ? u.codeProfil : '';
   }
 
-  // === Helpers de base ===
+  // === DROIT ADMINISTRATEUR : basé sur le booléen est_admin (plus sur le profil) ===
   estAdmin(): boolean {
-    return this.codeProfil() === 'ADMIN';
+    const u = this.user();
+    return u ? (u.estAdmin === true) : false;
   }
 
-  // Profils de la haute direction : voient tout en consultation
+  // === SUPERADMIN : profil dédié, gère uniquement les rôles ===
+  estSuperAdmin(): boolean {
+    return this.codeProfil() === 'SUPERADMIN';
+  }
+
+  // Haute direction : voient tout en consultation
   estHauteDirection(): boolean {
-    const hauts = ['DG', 'SG', 'DAF'];
-    return hauts.includes(this.codeProfil());
+    return ['DG', 'SG', 'DAF'].includes(this.codeProfil());
   }
 
-  // Peut consulter l'ensemble de l'application (admin + haute direction)
   peutToutConsulter(): boolean {
     return this.estAdmin() || this.estHauteDirection();
   }
 
-  // Les profils qui participent au circuit de validation
   estValidateur(): boolean {
     const validateurs = ['CHEF_DIVISION', 'DIRECTEUR', 'ADMIN', 'DAF', 'CSR', 'SG'];
     return validateurs.includes(this.codeProfil());
   }
 
-  // === Visibilité des MENUS ===
+  // === MENUS ===
+  peutVoirValidation(): boolean { return this.estValidateur() || this.peutToutConsulter(); }
+  peutVoirTableauDeBord(): boolean { return this.estValidateur() || this.peutToutConsulter(); }
+  peutVoirHistorique(): boolean { return true; }
+  peutVoirEmployes(): boolean { return this.peutToutConsulter(); }
+  peutVoirParametrages(): boolean { return this.peutToutConsulter(); }
+  peutVoirRegularisation(): boolean { return this.estAdmin(); }
 
-  // Validation : validateurs + haute direction (pour voir)
-  peutVoirValidation(): boolean {
-    return this.estValidateur() || this.peutToutConsulter();
-  }
+  // === Gestion des rôles : SUPERADMIN uniquement ===
+  peutGererRoles(): boolean { return this.estSuperAdmin(); }
 
-  // Tableau de bord : validateurs + haute direction
-  peutVoirTableauDeBord(): boolean {
-    return this.estValidateur() || this.peutToutConsulter();
-  }
+  // === Journal d'activité : SUPERADMIN uniquement ===
+  peutVoirJournal(): boolean { return this.estSuperAdmin(); }
 
-  // Historique : validateurs + haute direction
-  // Historique : accessible à tous les agents (chacun voit sa direction)
-  peutVoirHistorique(): boolean {
-    return true;
-  }
-
-  // Employés : admin + haute direction (consultation)
-  peutVoirEmployes(): boolean {
-    return this.peutToutConsulter();
-  }
-
-  // Paramétrages / Structure : admin + haute direction (consultation)
-  peutVoirParametrages(): boolean {
-    return this.peutToutConsulter();
-  }
-
-  // Régularisation : ADMIN seulement (exclu pour la haute direction)
-  peutVoirRegularisation(): boolean {
-    return this.estAdmin();
-  }
-
-  // === Actions réservées (GESTION) : ADMIN seulement ===
-
-  // Boutons activer/modifier/créer/archiver sur Employés
-  peutGererEmployes(): boolean {
-    return this.estAdmin();
-  }
-
-  // Ajouter/modifier/archiver dans les paramétrages
-  peutGererParametrages(): boolean {
-    return this.estAdmin();
-  }
+  // === ACTIONS GESTION : droit admin ===
+  peutGererEmployes(): boolean { return this.estAdmin(); }
+  peutGererParametrages(): boolean { return this.estAdmin(); }
 }
